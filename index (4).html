@@ -1,0 +1,1434 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151a47">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Esagono</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cG9seWdvbiBwb2ludHM9IjUwLDYgODgsMjggODgsNzIgNTAsOTQgMTIsNzIgMTIsMjgiIGZpbGw9IiMxNTFhNDciIHN0cm9rZT0iI2U4YmQ0YSIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHBvbHlnb24gcG9pbnRzPSI1MCwyNiA2Niw1MCA1MCw3NCAzNCw1MCIgZmlsbD0iI2U4YmQ0YSIvPjwvc3ZnPg==">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#0b0d28; --bg2:#151a47; --bg3:#252f78; --panel:rgba(10,13,40,.55); --panel2:rgba(255,255,255,.06);
+  --line:#2f3a7c; --ivory:#fbf6e9; --ink:#1b1f2e; --muted:#9aa6d6; --gold:#e8bd4a; --danger:#e0725f; --ok:#7dffb2;
+  --display:'Fraunces', Georgia, 'Times New Roman', serif;
+  --ui:'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*,*::before,*::after{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; min-height:100%; }
+body{ color:var(--ivory); font-family:var(--ui); font-size:16px; line-height:1.4; min-height:100vh;
+  background:radial-gradient(ellipse at 50% 12%, var(--bg3) 0%, var(--bg2) 45%, var(--bg) 100%) fixed;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+button{ font:inherit; color:inherit; cursor:pointer; }
+button:focus-visible,input:focus-visible,select:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+h1,h2,h3{ font-family:var(--display); font-weight:700; margin:0; letter-spacing:-.01em; }
+.muted{ color:var(--muted); }
+
+/* ---------- pulsanti ---------- */
+.btn{ display:block; width:100%; border:0; border-radius:12px; padding:14px 16px; font-weight:800; font-size:17px; background:var(--ivory); color:var(--ink);
+  box-shadow:0 3px 0 #b9b19a, 0 6px 14px #0005; transition:transform .08s; }
+.btn:active:not(:disabled){ transform:translateY(2px); box-shadow:0 1px 0 #b9b19a; }
+.btn.gold{ background:linear-gradient(#f4d06a,var(--gold)); box-shadow:0 3px 0 #a37e14, 0 6px 14px #0005; }
+.btn.gold:active:not(:disabled){ box-shadow:0 1px 0 #a37e14; }
+.btn.ghost{ background:transparent; color:var(--ivory); border:1.5px solid var(--line); box-shadow:none; }
+.btn:disabled{ opacity:.4; cursor:default; box-shadow:none; }
+.btn + .btn{ margin-top:10px; }
+.btn.small{ padding:7px 12px; font-size:13px; border-radius:10px; width:auto; display:inline-block; }
+.x{ border:0; background:none; color:var(--muted); font-size:14px; text-decoration:underline; padding:6px; }
+.iconbtn{ border:1.5px solid var(--line); background:var(--panel); border-radius:99px; padding:6px 14px; font-size:14px; font-weight:700; }
+input.field,select.field{ width:100%; border:1.5px solid var(--line); background:rgba(5,7,28,.7); color:var(--ivory); border-radius:12px; padding:13px 14px; font:inherit; font-size:17px; }
+input.field::placeholder{ color:#6e7ab0; }
+label.lbl{ display:block; font-weight:700; margin:0 0 6px; font-size:14px; color:var(--muted); }
+.panel{ background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px; backdrop-filter:blur(4px); }
+.row{ display:flex; gap:10px; } .row > *{ flex:1; }
+.banner{ background:#5a1f2a; border:1px solid #a84a58; color:#ffd6dc; border-radius:12px; padding:10px 12px; margin-bottom:12px; font-size:14px; }
+.or{ display:flex; align-items:center; gap:10px; color:var(--muted); margin:16px 0; font-size:14px; }
+.or::before,.or::after{ content:""; flex:1; height:1px; background:var(--line); }
+
+/* ---------- schermate (home / sala d'attesa) ---------- */
+#screen{ display:none; max-width:520px; margin:0 auto; padding:16px 16px 28px; min-height:100vh; }
+.home{ display:flex; flex-direction:column; justify-content:center; gap:26px; min-height:calc(100vh - 44px); padding:20px 0; }
+.brand{ text-align:center; }
+.brand svg{ width:132px; height:132px; filter:drop-shadow(0 10px 18px #0008); }
+.brand h1{ font-size:62px; line-height:1; font-style:italic; margin-top:6px; }
+.brand p{ margin:10px 0 0; color:var(--muted); }
+.code-input{ text-transform:uppercase; letter-spacing:.2em; font-weight:800; text-align:center; }
+.lobby{ display:flex; flex-direction:column; gap:16px; padding-top:6px; }
+.top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.lobby .top{ padding-right:54px; }
+.top h2{ font-size:26px; }
+.codebox{ text-align:center; padding:20px 16px; }
+.codebox .code{ font-family:var(--display); font-size:60px; letter-spacing:.14em; line-height:1.1; margin:4px 0 14px; padding-left:.14em; color:var(--gold); }
+.plist{ list-style:none; margin:0; padding:0; }
+.plist li{ display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+.plist li:last-child{ border-bottom:0; }
+.plist .nm{ flex:1; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.plist li.empty{ color:var(--muted); font-style:italic; }
+.pill{ font-size:12px; padding:2px 9px; border-radius:99px; background:rgba(255,255,255,.1); color:var(--muted); font-weight:700; }
+.av{ display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; font-weight:800; font-size:13px; flex:none; box-shadow:0 0 0 2px #ffffff40; }
+.stepper{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; }
+.stepper + .stepper{ border-top:1px solid var(--line); }
+.stepper .ctl{ display:flex; align-items:center; gap:12px; }
+.stepper .ctl button{ width:38px; height:38px; border-radius:50%; border:1.5px solid var(--line); background:rgba(5,7,28,.7); font-size:20px; line-height:1; padding:0; }
+.stepper .ctl button:disabled{ opacity:.3; }
+.stepper b{ font-family:var(--display); font-size:24px; min-width:28px; text-align:center; }
+.stepper .switch{ min-width:64px; height:38px; border-radius:99px; border:1.5px solid var(--line); background:rgba(5,7,28,.7); color:var(--muted); font-weight:800; padding:0 12px; }
+.stepper .switch.on{ background:var(--gold); border-color:var(--gold); color:var(--ink); }
+.stepper .switch:disabled{ opacity:.35; }
+.note{ color:var(--muted); font-size:14px; text-align:center; margin:2px 0 0; }
+
+/* ---------- partita ---------- */
+#app{ display:none; max-width:560px; margin:0 auto; padding:10px 12px 8px; flex-direction:column; gap:8px; }
+.seats{ display:flex; flex-wrap:wrap; gap:6px; padding-right:52px; }
+.seat{ display:flex; align-items:center; gap:8px; background:var(--panel); border:1.5px solid transparent; border-radius:14px; padding:6px 12px 6px 7px; transition:border-color .2s; }
+.seat .avs{ display:flex; } .seat .avs .av + .av{ margin-left:-8px; }
+.seat .sn{ font-weight:700; font-size:14px; max-width:92px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.15; }
+.seat .sn i{ font-style:normal; font-size:10px; color:var(--gold); border:1px solid var(--gold); border-radius:99px; padding:0 5px; margin-left:4px; vertical-align:1px; }
+.seat .ss{ font-size:12px; color:var(--muted); line-height:1.1; } .seat .ss b{ color:var(--ivory); font-size:14px; }
+.seat.turn{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(232,189,74,.2); }
+.seat.me{ background:rgba(251,246,233,.12); }
+.seat.off{ opacity:.5; }
+#info{ display:flex; justify-content:space-between; font-size:13px; color:var(--muted); gap:8px; flex-wrap:wrap; }
+#info b{ color:var(--ivory); }
+.dot{ width:12px; height:12px; border-radius:50%; display:inline-block; box-shadow:0 0 0 2px #ffffff40; vertical-align:-1px; }
+#status{ font-family:var(--display); font-size:24px; line-height:1.15; text-align:center; min-height:30px; }
+#status .mine{ color:var(--gold); font-style:italic; }
+#netbar{ display:none; justify-content:space-between; align-items:center; gap:8px; font-size:13px; color:#ffd6dc; background:#4a1a26; border:1px solid #a84a58; border-radius:12px; padding:6px 12px; }
+#log{ font-size:13.5px; line-height:1.35; background:var(--panel); border-radius:14px; padding:8px 12px; border:1px solid var(--line); min-height:3.4em; }
+#log div{ color:var(--muted); }
+#log div:last-child{ color:var(--ivory); font-weight:700; }
+@media (max-height:900px){ #log{ min-height:2.7em; } #log div:nth-last-child(n+3){ display:none; } }
+#boardCard{ background:radial-gradient(ellipse at 50% 40%, rgba(37,47,120,.55), rgba(8,10,34,.6)); border:1px solid var(--line); border-radius:20px; padding:6px 6px 4px; }
+#zoomRow{ display:flex; align-items:center; gap:10px; font-size:12px; color:var(--muted); padding:2px 8px 0; }
+#zoomRow input{ flex:1; accent-color:var(--gold); height:26px; }
+#zoomRow b{ color:var(--ivory); min-width:3.2em; text-align:right; }
+#boardWrap{ overflow-x:auto; overflow-y:hidden; border-radius:14px; }
+svg#board{ display:block; margin:0 auto; width:100%; touch-action:manipulation; }
+#controls{ display:flex; gap:8px; position:sticky; bottom:0; padding:8px 0; z-index:2; background:linear-gradient(to bottom, #0b0d2800, #0b0d28cc 40%); }
+#controls .btn{ flex:1; margin:0; }
+.wait{ flex:1; text-align:center; padding:14px; border-radius:14px; background:var(--panel); border:1.5px dashed var(--line); color:var(--muted); font-size:15px; }
+.wait b{ color:var(--ivory); }
+.act{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:10px 4px; font-size:12.5px; font-weight:800; line-height:1.1; text-align:center; min-width:0; }
+.act svg{ width:30px; height:30px; }
+.mini{ width:30px; height:30px; border-radius:8px; background:#fff; border:2px solid var(--ink); display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); padding:3px; }
+.mini i{ place-self:center; width:70%; aspect-ratio:1; border-radius:50%; }
+.mini i.p{ background:var(--ink); }
+
+/* ---------- carte ---------- */
+#hand{ display:flex; flex-direction:column; gap:6px; }
+.label{ font-size:13px; color:var(--muted); font-weight:700; }
+.label b{ color:var(--ivory); }
+.cards{ display:flex; flex-wrap:nowrap; gap:8px; width:100%; }
+.card, .slot{ flex:0 0 calc((100% - 16px)/3); min-width:0; min-height:122px; border-radius:14px; }
+.card{ background:var(--ivory); color:var(--ink); border:0; border-bottom:5px solid var(--c,#888); padding:9px 5px 6px; text-align:center;
+  box-shadow:0 5px 12px #0007; display:flex; flex-direction:column; align-items:center; gap:3px; transition:transform .15s, box-shadow .15s, opacity .2s; }
+.card .art{ color:var(--c); display:block; height:48px; } .card .art svg{ width:48px; height:48px; }
+.card b{ font-size:13px; line-height:1.1; font-weight:800; }
+.card small{ font-size:10.5px; line-height:1.15; font-weight:600; color:#5b6285; }
+.card:disabled{ cursor:default; }
+.card.dim{ opacity:.62; }
+.card.on{ transform:translateY(-6px); box-shadow:0 0 0 3px var(--gold), 0 10px 18px #000a; }
+.card.pick{ box-shadow:0 0 0 2px var(--gold), 0 7px 14px #000a; }
+.card.blank .art{ opacity:.7; }
+.slot{ border:2px dashed var(--line); }
+.krow{ display:flex; flex-wrap:nowrap; gap:8px; }
+.krow .card{ min-height:132px; }
+.krow .card .tag{ font-size:11px; font-weight:800; margin-top:auto; color:#1b8a52; }
+.krow .card.drop{ opacity:.45; filter:grayscale(.8); }
+.krow .card.drop .tag{ color:#c25a1a; }
+
+/* ---------- overlay, modali, regole, dado ---------- */
+#overlay{ position:fixed; inset:0; background:#05071acc; display:none; align-items:center; justify-content:center; padding:16px; z-index:10; overflow:auto; }
+#overlay.show{ display:flex; }
+.modal{ background:linear-gradient(#222b6a,#151a47); border:1px solid var(--line); border-radius:22px; padding:22px; max-width:400px; width:100%; display:flex; flex-direction:column; gap:12px; box-shadow:0 20px 60px #000a; margin:auto; text-align:center; }
+.modal h2{ font-size:24px; }
+.modal p{ margin:0; color:var(--muted); font-size:15px; }
+.modal .big{ font-family:var(--display); font-style:italic; font-size:34px; color:var(--gold); line-height:1.1; }
+.modal .results{ list-style:none; padding:0; margin:0; text-align:left; }
+.modal .results li{ display:flex; align-items:center; gap:10px; padding:7px 0; border-top:1px solid var(--line); }
+.modal .results li span{ flex:1; font-weight:700; } .modal .results li b{ font-family:var(--display); font-size:20px; }
+#rulesBtn{ position:fixed; top:calc(env(safe-area-inset-top) + 10px); right:12px; z-index:40; width:44px; height:44px; padding:0; border-radius:50%; display:grid; place-items:center;
+  border:1.5px solid var(--line); background:rgba(10,13,40,.85); color:var(--ivory); box-shadow:0 4px 12px #0006; }
+#rulesBtn svg{ width:22px; height:22px; }
+#rules{ position:fixed; inset:0; background:#05071aee; display:none; align-items:center; justify-content:center; padding:12px; z-index:50; }
+#rules.show{ display:flex; }
+#rules .sheet{ background:linear-gradient(#222b6a,#151a47); border:1px solid var(--line); border-radius:22px; max-width:560px; width:100%; max-height:90vh; display:flex; flex-direction:column; }
+#rules header{ display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--line); }
+#rules header h2{ font-size:22px; }
+#rules .body{ overflow:auto; padding:6px 18px 20px; font-size:15px; line-height:1.5; }
+#rules h3{ margin:18px 0 4px; color:var(--gold); font-size:18px; font-style:italic; }
+#rules p, #rules ul{ margin:4px 0; color:#dfe3fa; }
+#rules ul{ padding-left:20px; }
+#rules b{ color:#fff; }
+#dice{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:#05071acc; pointer-events:none; z-index:20; }
+#dice.show{ display:flex; }
+.die{ width:110px; height:110px; border-radius:24px; background:linear-gradient(#fffaf0,#e9e0cc); display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); padding:16px; box-shadow:0 14px 40px #000c, inset 0 -4px 0 #cbbf9f; }
+.die i{ place-self:center; width:72%; aspect-ratio:1; border-radius:50%; }
+.die i.p{ background:radial-gradient(circle at 35% 30%, #3b4368, #12172b); box-shadow:inset 0 2px 3px #0008; }
+.die.roll{ animation:roll 1s cubic-bezier(.3,.6,.4,1) both; }
+.die.land{ animation:land .55s ease-out both; }
+@keyframes roll{ 0%{transform:translateY(120px) rotate(0) scale(.5)} 25%{transform:translateY(-50px) rotate(260deg) scale(1.2)} 50%{transform:translateY(10px) rotate(480deg) scale(1)} 75%{transform:translateY(-22px) rotate(640deg) scale(1.1)} 100%{transform:translateY(0) rotate(720deg) scale(1.05)} }
+@keyframes land{ 0%{transform:scale(1.35)} 45%{transform:scale(.9)} 100%{transform:scale(1)} }
+.toast{ position:fixed; bottom:96px; left:50%; transform:translateX(-50%); background:#000d; color:#fff; padding:10px 16px; border-radius:12px; z-index:60; font-size:14px; max-width:90vw; text-align:center; }
+</style>
+</head>
+<body>
+<button id="rulesBtn" title="Regolamento" aria-label="Regolamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M9 8h7M9 12h5"/></svg></button>
+<div id="screen"></div>
+<div id="app">
+  <div id="scores" class="seats"></div>
+  <div id="info"></div>
+  <div id="status"></div>
+  <div id="netbar"></div>
+  <div id="log"></div>
+  <div id="boardCard">
+    <div id="zoomRow"><span>Zoom</span><input type="range" id="zoom" min="60" max="220" step="5" value="100"><b id="zv">100%</b></div>
+    <div id="boardWrap"><svg id="board"></svg></div>
+  </div>
+  <div id="controls"></div>
+  <div id="hand"></div>
+</div>
+<div id="overlay"></div>
+<div id="dice"><div class="die" id="dieFace"></div></div>
+<div id="rules"><div class="sheet"><header><h2>Regolamento</h2><button class="iconbtn" id="rulesClose">✕ Chiudi</button></header><div class="body" id="rulesBody"></div></div></div>
+
+<script>
+// =====================================================================
+//  GEOMETRIA
+// =====================================================================
+let R = 7;                    // raggio: celle per lato = R + 1 (impostabile a inizio partita)
+const S = 22, SQ3 = Math.sqrt(3);
+// 6 direzioni dei vicini (celle con lato piatto in alto), in senso antiorario da NE.
+// Le direzioni puntano verso i 6 vertici del campo.
+const DIRS = [[1,-1],[0,-1],[-1,0],[-1,1],[0,1],[1,0]];
+const ARROWS = ['↗','↑','↖','↙','↓','↘'];
+// Dado: numero -> direzione (1 = vertice in alto, poi in senso orario)
+const DICE_DIR = {1:1, 2:0, 3:5, 4:4, 5:3, 6:2};
+// 6 lati del campo = 6 giocatori. Ordine: destra, alto-destra, alto-sinistra, sinistra, basso-sinistra, basso-destra
+const SIDES = [
+  {name:'Ambra',    color:'#ffb627', ang:0,   test:(q,r)=>q===R},
+  {name:'Smeraldo', color:'#34d399', ang:60,  test:(q,r)=>r===-R},
+  {name:'Ciano',    color:'#38bdf8', ang:120, test:(q,r)=>q+r===-R},
+  {name:'Indaco',   color:'#7c83ff', ang:180, test:(q,r)=>q===-R},
+  {name:'Magenta',  color:'#f472b6', ang:240, test:(q,r)=>r===R},
+  {name:'Corallo',  color:'#ff6b4a', ang:300, test:(q,r)=>q+r===R},
+];
+const lum = h => { const n=parseInt(h.slice(1),16); return (0.299*(n>>16)+0.587*((n>>8)&255)+0.114*(n&255))/255; };
+const mix = (h,t) => { const n=parseInt(h.slice(1),16); const c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v+(255-v)*t)); return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''); };
+SIDES.forEach(s=>{ s.ink = lum(s.color)>0.5 ? '#16192b' : '#ffffff'; });
+const CELLS = [];
+const inB = (q,r)=>Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))<=R;
+const ck = (q,r)=>q+','+r;
+const px = (q,r)=>[S*1.5*q, S*SQ3*(r+q/2)];
+const cor = (q,r,j)=>{ const [x,y]=px(q,r), a=Math.PI/3*(((j%6)+6)%6); return [x+S*Math.cos(a), y-S*Math.sin(a)]; };
+const vkey = p => Math.round(p[0]*4)+','+Math.round(p[1]*4);
+// lato k di una cella = lato condiviso col vicino nella direzione k; chiave canonica
+function ek(q,r,k){
+  const nq=q+DIRS[k][0], nr=r+DIRS[k][1];
+  if (nq<q || (nq===q && nr<r)) return nq+','+nr+','+((k+3)%6);
+  return q+','+r+','+k;
+}
+const dirTo = (a,b)=>DIRS.findIndex(d=>a[0]+d[0]===b[0] && a[1]+d[1]===b[1]);
+
+// =====================================================================
+//  CARTE (mazzo da 50)
+// =====================================================================
+const CARDS = {
+  breach: {n:'Sfondamento',      d:'Rompi un muro e passa',  c:'#d6455d', i:'💥'},
+  jump:   {n:'Salto',            d:'Salta un muro',          c:'#1f9d6b', i:'🦘'},
+  dbl:    {n:'Doppio movimento', d:'2 movimenti',            c:'#2f7de1', i:'👟'},
+  pp:     {n:'Muovi giocatore',  d:'Una pedina di 1 cella',  c:'#8a5cf0', i:'♟️'},
+  tt:     {n:'Muovi tesoro',     d:'Tesoro di 1 cella',      c:'#c98f00', i:'💎'},
+  blank:  {n:'Vuota',            d:'Non fa nulla', c:'#8a90ad', i:''},
+};
+const DECK = {breach:10, jump:10, dbl:10, pp:5, tt:5, blank:10};   // 50 carte
+const MAX_HAND = 3;          // si pesca solo con 2 carte o meno
+const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const pipsHtml = f => Array.from({length:9},(_,i)=>`<i class="${PIPS[f].includes(i)?'p':''}"></i>`).join('');
+
+// =====================================================================
+//  REGOLAMENTO (consultabile sempre dal pulsante 📖)
+// =====================================================================
+const RULES_HTML = `
+<h3>Obiettivo</h3>
+<p>Raggiungi per primo il <b>tesoro</b> al centro del campo: vinci il round e guadagni un punto. Vince la partita chi arriva per primo al punteggio stabilito. A squadre i punti sono condivisi e basta che una pedina della squadra raggiunga il tesoro.</p>
+<h3>Preparazione del round</h3>
+<ul>
+<li>Il tesoro parte al centro. Ogni pedina si mette su una cella a scelta del <b>proprio lato</b> colorato.</li>
+<li>Inizia chi siede dopo il vincitore del round precedente (nel primo round si sorteggia). L'ordine di turno è fisso.</li>
+<li>I <b>muri restano</b> sul campo tra un round e l'altro. A inizio round ognuno sceglie quali carte tenere (massimo 3) e scarta le altre. Si comincia senza carte.</li>
+</ul>
+<h3>Il turno</h3>
+<p>Nel tuo turno fai <b>una sola azione</b> a scelta tra:</p>
+<ul>
+<li>👟 <b>Muovi</b> la tua pedina.</li>
+<li>🧱 <b>Erigi un muro</b> (sempre possibile, non serve una carta).</li>
+<li>🃏 <b>Gioca una carta</b> dalla mano.</li>
+<li>🎲 <b>Lancia il dado</b> per spostare il tesoro.</li>
+</ul>
+<p>Poi pesci 1 carta, ma solo se ne hai al massimo 2 in mano. Non si può passare il turno.</p>
+<h3>Movimento e salto di pedine</h3>
+<ul>
+<li><b>Passo:</b> vai in una cella adiacente libera, se tra le due celle non c'è un muro.</li>
+<li><b>Salto:</b> se la cella adiacente è occupata da una pedina (amica o nemica) e tra voi non c'è un muro, puoi saltarla e atterrare in <b>qualsiasi cella libera adiacente a quella pedina</b>, anche oltre un muro. Conta come un solo movimento e i salti si possono concatenare.</li>
+<li>Una cella ospita una sola pedina.</li>
+</ul>
+<h3>Le carte (mazzo da 50)</h3>
+<ul>
+<li>💥 <b>Sfondamento</b> (10): la tua pedina sfonda un muro accanto a lei e passa dall'altra parte. Tocca la cella oltre il muro: il muro viene <b>abbattuto per intero</b>.</li>
+<li>🦘 <b>Salto</b> (10): la tua pedina salta un muro accanto a lei e atterra nella cella oltre. Il muro <b>resta</b> dov'è.</li>
+<li>👟 <b>Doppio movimento</b> (10): due movimenti (passi o salti di pedine). Puoi fermarti dopo il primo.</li>
+<li>♟️ <b>Muovi giocatore</b> (5): sposti una pedina qualsiasi, anche la tua, di 1 cella in una direzione a scelta, <b>anche oltre i muri</b>, purché la cella sia libera.</li>
+<li>💎 <b>Muovi tesoro</b> (5): il tesoro si sposta di 1 cella in una direzione a scelta, ignorando i muri.</li>
+<li>▫️ <b>Vuota</b> (10): non fa nulla. Giocarla è un'azione a tutti gli effetti: serve per liberarsi di una carta anche durante il round (il turno passa).</li>
+</ul>
+<h3>Muri e crollo</h3>
+<ul>
+<li>Un muro è fatto da due lati consecutivi di una cella. Tocca la cella vicino all'angolo dove lo vuoi, ruota se serve e conferma. Non può sovrapporsi ad altri muri né stare sul bordo del campo.</li>
+<li>Se un muro <b>chiude un'area</b> (celle separate dal resto del campo, bordi compresi), <b>crollano tutti i muri collegati</b>: quelli che si toccano in un vertice, compreso quello appena piazzato.</li>
+<li>Così nessuna pedina e nessun tesoro resta mai murato.</li>
+</ul>
+<h3>Dado e tesoro</h3>
+<p>I 6 vertici del campo portano i numeri da 1 a 6 (1 in alto, poi in senso orario). Il numero uscito sposta il tesoro di 1 cella verso quel vertice, ignorando i muri. Se il tesoro è sul bordo e non può muoversi, resta fermo.</p>
+<h3>Fine del round</h3>
+<p>Il round finisce appena una pedina occupa la cella del tesoro, in qualsiasi modo: passo, salto, carta o tesoro spostato sotto di lei.</p>
+<h3>Giocare online</h3>
+<ul>
+<li>Uno crea la stanza e condivide il <b>codice</b> (o il link). Gli altri lo inseriscono da "Entra in una stanza".</li>
+<li>L'host avvia la partita quando ci sono da 2 a 6 giocatori. La partita gira sul dispositivo dell'host: se l'host chiude la pagina, la partita si ferma finché non la riprende.</li>
+<li>Se perdi la connessione il gioco riprova da solo; puoi anche rientrare dal menu con lo stesso dispositivo.</li>
+</ul>`;
+
+// =====================================================================
+//  VARIABILI GLOBALI
+//   H = stato completo della partita (esiste solo sul dispositivo dell'host)
+//   G = vista che ogni dispositivo disegna (le carte degli altri sono nascoste)
+//   U = selezioni locali dell'interfaccia (non vengono condivise)
+// =====================================================================
+const $ = id => document.getElementById(id);
+$('rulesBody').innerHTML = RULES_HTML;
+$('rulesBtn').onclick = ()=>$('rules').classList.add('show');
+$('rulesClose').onclick = ()=>$('rules').classList.remove('show');
+$('rules').addEventListener('click', e=>{ if (e.target.id==='rules') $('rules').classList.remove('show'); });
+document.addEventListener('keydown', e=>{ if (e.key==='Escape') $('rules').classList.remove('show'); });
+
+let H = null, G = null;
+const UI = {screen:'home'};       // schermata quando non c'e' una partita: home | host | clobby
+const U = {mode:null, card:null, preview:null, sel:null, keepSel:null, hint:'', pending:false, key:'', pt:0};
+const Net = {mode:null, peer:null, conn:null, seatConn:{}, lobby:[], names:[], you:0, cfg:{cells:8,target:3,teams:false},
+             seatOfToken:{}, code:'', name:'', mySeat:null, status:'', error:'', link:'ok', retry:0, left:false, busy:false};
+let anim=false, pendingV=null, lastEv=0;
+const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+const lsGet = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
+const lsSet = (k,v) => { try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+const lsDel = k => { try{ localStorage.removeItem(k); }catch(e){} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2400); }
+
+const nm = (s,i) => SIDES[s.players[i].side].name;
+const pn = (s,i) => s.players[i].name || nm(s,i);
+const say = (s,t) => { s.log.push(t); if (s.log.length>3) s.log.shift(); };
+function actorSeat(s){
+  if (!s) return -1;
+  if (s.phase==='place') return s.placeOrder[s.placeIdx];
+  if (s.phase==='keep') return s.keepQueue[s.keepIdx];
+  if (s.phase==='turn') return s.cur;
+  return -1;
+}
+const mine = () => !!G && actorSeat(G)===G.me;
+
+// =====================================================================
+//  MOTORE DI GIOCO (gira solo sull'host: ogni funzione riceve lo stato s)
+// =====================================================================
+function newGame(cfg){
+  const n=cfg.n, seats={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5]}[n];
+  const teams=!!cfg.teams && (n===4 || n===6);
+  setRadius(cfg.cells-1);
+  const s={ n, teams, target:cfg.target, R, gid:Math.random().toString(36).slice(2), v:0, ev:{n:0},
+    players:seats.map((sd,i)=>({id:i, side:sd, team:teams?i%2:i, pos:null, hand:[], name:(cfg.names&&cfg.names[i])||null})),
+    walls:new Set(), pieces:new Map(), pid:0, deck:[], disc:[], scores:{}, round:0, log:[], phase:'place', over:false,
+    lastDie:0, tre:[0,0], cur:0, dbl:0, starter:0, order:[], keepQueue:[], keepIdx:0, placeOrder:[], placeIdx:0, winner:0 };
+  s.players.forEach(p=>s.scores[p.team]=0);
+  for (const [t,c] of Object.entries(DECK)) for (let i=0;i<c;i++) s.deck.push(t);
+  shuffle(s.deck);
+  startRound(s, Math.floor(Math.random()*n));
+  return s;
+}
+function startRound(s, starter){
+  s.round++; s.starter=starter; s.over=false; s.lastDie=0; s.dbl=0;
+  s.order=[...Array(s.n).keys()].map(i=>(starter+i)%s.n);
+  s.keepQueue=s.order.filter(i=>s.players[i].hand.length); s.keepIdx=0;
+  if (s.keepQueue.length){ s.phase='keep'; say(s,'Nuovo round: ognuno sceglie quali carte tenere.'); }
+  else beginPlacement(s);
+}
+function beginPlacement(s){
+  s.tre=[0,0]; s.players.forEach(p=>p.pos=null);
+  s.placeOrder=s.order; s.placeIdx=0; s.phase='place';
+  say(s,(s.round===1 ? 'Tiro di dadi: inizia ' : 'Inizia ')+nm(s,s.starter)+'. Ognuno mette la pedina sul proprio lato.');
+}
+function draw(s,p){
+  if (!s.deck.length && s.disc.length){ s.deck=shuffle(s.disc); s.disc=[]; }
+  if (s.deck.length) p.hand.push(s.deck.pop());
+}
+
+function blocked(s,q,r,k){
+  const nq=q+DIRS[k][0], nr=r+DIRS[k][1];
+  return !inB(nq,nr) || s.walls.has(ek(q,r,k));
+}
+function occ(s,q,r,ignore=-1){
+  for (const p of s.players) if (p.pos && p.id!==ignore && p.pos[0]===q && p.pos[1]===r) return p.id;
+  return -1;
+}
+// Destinazioni di UN movimento: un passo, oppure una catena di salti sopra le pedine
+function moveDests(s,p){
+  const out=new Map(), [q0,r0]=p.pos;
+  for (let k=0;k<6;k++){
+    if (blocked(s,q0,r0,k)) continue;
+    const q=q0+DIRS[k][0], r=r0+DIRS[k][1];
+    if (occ(s,q,r,p.id)<0) out.set(ck(q,r),[q,r]);
+  }
+  const seen=new Set([ck(q0,r0)]), queue=[[q0,r0]];
+  while (queue.length){
+    const [a,b]=queue.shift();
+    for (let k=0;k<6;k++){
+      if (blocked(s,a,b,k)) continue;               // niente muro tra me e la pedina saltata
+      const nq=a+DIRS[k][0], nr=b+DIRS[k][1];
+      if (occ(s,nq,nr,p.id)<0) continue;            // serve una pedina da saltare
+      for (let j=0;j<6;j++){                        // atterro in una cella libera adiacente, muri ignorati
+        const lq=nq+DIRS[j][0], lr=nr+DIRS[j][1], key=ck(lq,lr);
+        if (!inB(lq,lr) || seen.has(key) || occ(s,lq,lr,p.id)>=0) continue;
+        seen.add(key); out.set(key,[lq,lr]); queue.push([lq,lr]);
+      }
+    }
+  }
+  return out;
+}
+// Celle oltre un muro adiacente alla pedina (per Sfondamento e Salto)
+function crossDests(s,p){
+  const out=new Map(), [q0,r0]=p.pos;
+  for (let k=0;k<6;k++){
+    const q=q0+DIRS[k][0], r=r0+DIRS[k][1];
+    if (inB(q,r) && s.walls.has(ek(q0,r0,k)) && occ(s,q,r)<0) out.set(ck(q,r),[q,r]);
+  }
+  return out;
+}
+// Celle vicine a una pedina, ignorando i muri (per Muovi giocatore)
+function freeNear(s,pos){
+  const out=new Map();
+  for (const d of DIRS){ const q=pos[0]+d[0], r=pos[1]+d[1]; if (inB(q,r) && occ(s,q,r)<0) out.set(ck(q,r),[q,r]); }
+  return out;
+}
+function pieceValid(s,c){
+  if (!inB(c.q,c.r)) return false;
+  for (const k of [c.k,(c.k+1)%6]){
+    const nq=c.q+DIRS[k][0], nr=c.r+DIRS[k][1];
+    if (!inB(nq,nr) || s.walls.has(ek(c.q,c.r,k))) return false;
+  }
+  return true;
+}
+function addPiece(s,c){
+  const id=++s.pid, edges=[ek(c.q,c.r,c.k), ek(c.q,c.r,(c.k+1)%6)];
+  edges.forEach(e=>s.walls.add(e));
+  s.pieces.set(id,{id,q:c.q,r:c.r,k:c.k,edges});
+}
+function removePiece(s,id){
+  const p=s.pieces.get(id); if(!p) return;
+  p.edges.forEach(e=>s.walls.delete(e)); s.pieces.delete(id);
+}
+function regionsMap(s){
+  const reg=new Map(); let c=0;
+  for (const [q,r] of CELLS){
+    if (reg.has(ck(q,r))) continue;
+    const st=[[q,r]]; reg.set(ck(q,r),c);
+    while (st.length){
+      const [a,b]=st.pop();
+      for (let k=0;k<6;k++){
+        if (blocked(s,a,b,k)) continue;
+        const nq=a+DIRS[k][0], nr=b+DIRS[k][1], key=ck(nq,nr);
+        if (!reg.has(key)){ reg.set(key,c); st.push([nq,nr]); }
+      }
+    }
+    c++;
+  }
+  return {reg,count:c};
+}
+// Se il campo e' diviso in piu' zone, crolla l'intero comprensorio (muri che condividono un vertice)
+function collapse(s){
+  const {reg,count}=regionsMap(s); if (count<2) return 0;
+  const closing=new Set();
+  for (const p of s.pieces.values()) for (const e of p.edges){
+    const [q,r,k]=e.split(',').map(Number);
+    if (reg.get(ck(q,r))!==reg.get(ck(q+DIRS[k][0],r+DIRS[k][1]))) closing.add(p.id);
+  }
+  const vmap=new Map(), pv=new Map();
+  for (const p of s.pieces.values()){
+    const vs=[0,1,2].map(i=>vkey(cor(p.q,p.r,p.k+i))); pv.set(p.id,vs);
+    vs.forEach(v=>{ if(!vmap.has(v)) vmap.set(v,[]); vmap.get(v).push(p.id); });
+  }
+  const kill=new Set(closing), st=[...closing];
+  while (st.length){
+    const id=st.pop();
+    for (const v of pv.get(id)) for (const o of vmap.get(v)) if (!kill.has(o)){ kill.add(o); st.push(o); }
+  }
+  kill.forEach(id=>removePiece(s,id));
+  return kill.size;
+}
+
+function checkWin(s){
+  for (const p of s.players) if (p.pos && p.pos[0]===s.tre[0] && p.pos[1]===s.tre[1]){ roundWin(s,p.id); return true; }
+  return false;
+}
+function roundWin(s,i){
+  const t=s.players[i].team; s.scores[t]++; s.winner=i; s.phase='roundEnd'; s.dbl=0;
+  if (s.scores[t]>=s.target) s.over=true;
+  say(s,nm(s,i)+' raggiunge il tesoro!');
+}
+function done(s){            // fine dell'azione: se non ha vinto nessuno, il turno passa
+  if (checkWin(s)) return;
+  endTurn(s);
+}
+function endTurn(s){
+  const p=s.players[s.cur]; s.dbl=0;
+  if (p.hand.length<=MAX_HAND-1) draw(s,p);      // si pesca solo con 2 carte o meno
+  s.cur=(s.cur+1)%s.n; s.phase='turn';
+  say(s,'Tocca a '+nm(s,s.cur)+'.');
+}
+const isCell = c => Array.isArray(c) && c.length===2 && Number.isInteger(c[0]) && Number.isInteger(c[1]) && inB(c[0],c[1]);
+
+// Applica l'azione di un giocatore. Restituisce un messaggio d'errore oppure null.
+function applyAction(s, seat, a){
+  if (!a || typeof a!=='object') return 'Azione non valida.';
+  const A=a.t;
+  if (s.phase==='place'){
+    if (A!=='place' || seat!==s.placeOrder[s.placeIdx]) return 'Non tocca a te.';
+    const pl=s.players[seat];
+    if (!isCell(a.to) || !SIDES[pl.side].test(a.to[0],a.to[1]) || occ(s,a.to[0],a.to[1])>=0) return 'Cella non valida.';
+    pl.pos=[a.to[0],a.to[1]]; s.placeIdx++;
+    if (s.placeIdx===s.n){ s.cur=s.starter; s.phase='turn'; s.dbl=0; say(s,'Si parte: tocca a '+nm(s,s.cur)+'.'); }
+    return null;
+  }
+  if (s.phase==='keep'){
+    if (A!=='keep' || seat!==s.keepQueue[s.keepIdx] || !Array.isArray(a.keep)) return 'Non tocca a te.';
+    const p=s.players[seat], keep=new Set(a.keep.filter(Number.isInteger)), kept=[];
+    p.hand.forEach((t,i)=>{ if (keep.has(i)) kept.push(t); else s.disc.push(t); });
+    p.hand=kept; s.keepIdx++;
+    if (s.keepIdx>=s.keepQueue.length) beginPlacement(s);
+    return null;
+  }
+  if (s.phase!=='turn') return 'Non puoi farlo adesso.';
+  if (seat!==s.cur) return 'Non tocca a te.';
+  const me=s.players[s.cur];
+  if (s.dbl>0){                                   // secondo movimento del Doppio movimento
+    if (A==='move'){
+      if (!isCell(a.to) || !moveDests(s,me).has(ck(a.to[0],a.to[1]))) return 'Movimento non valido.';
+      me.pos=[a.to[0],a.to[1]]; s.dbl--;
+      if (checkWin(s)) return null;
+      if (s.dbl<=0) endTurn(s);
+      return null;
+    }
+    if (A==='dblstop'){ endTurn(s); return null; }
+    return 'Finisci il doppio movimento.';
+  }
+  if (A==='move'){
+    if (!isCell(a.to) || !moveDests(s,me).has(ck(a.to[0],a.to[1]))) return 'Movimento non valido.';
+    me.pos=[a.to[0],a.to[1]]; done(s); return null;
+  }
+  if (A==='wall'){
+    const c={q:a.q,r:a.r,k:a.k};
+    if (!Number.isInteger(c.q)||!Number.isInteger(c.r)||!Number.isInteger(c.k)||c.k<0||c.k>5||!pieceValid(s,c)) return 'Qui il muro non si può mettere.';
+    addPiece(s,c);
+    const n=collapse(s);
+    say(s, n ? 'CROLLO! Cadono '+n+' muri.' : nm(s,s.cur)+' erige un muro.');
+    done(s); return null;
+  }
+  if (A==='die'){
+    const f=1+Math.floor(Math.random()*6), k=DICE_DIR[f], from=[...s.tre], q=from[0]+DIRS[k][0], r=from[1]+DIRS[k][1];
+    const to=inB(q,r)?[q,r]:null;
+    if (to) s.tre=to;
+    s.lastDie=f; s.ev={n:(s.ev&&s.ev.n||0)+1, k:'die', f, from, to};
+    say(s,'Dado: '+f+' '+ARROWS[k]+(to?' — il tesoro si sposta.':' — il tesoro è al bordo e resta fermo.'));
+    done(s); return null;
+  }
+  if (A==='card'){
+    const i=a.i, t=me.hand[i];
+    if (!Number.isInteger(i) || !t) return 'Carta non valida.';
+    const spend=()=>{ s.disc.push(me.hand.splice(i,1)[0]); };
+    if (t==='blank'){ spend(); say(s,nm(s,s.cur)+' si libera di una carta.'); done(s); return null; }
+    if (t==='dbl'){
+      if (!isCell(a.to) || !moveDests(s,me).has(ck(a.to[0],a.to[1]))) return 'Movimento non valido.';
+      spend(); me.pos=[a.to[0],a.to[1]]; s.dbl=1;
+      say(s,nm(s,s.cur)+' gioca Doppio movimento.');
+      if (checkWin(s)) return null;
+      return null;
+    }
+    if (t==='breach' || t==='jump'){
+      if (!isCell(a.to) || !crossDests(s,me).has(ck(a.to[0],a.to[1]))) return 'Lì non c\'è un muro da superare.';
+      const k=dirTo(me.pos,a.to), edge=ek(me.pos[0],me.pos[1],k);
+      spend();
+      if (t==='breach'){ for (const p of [...s.pieces.values()]) if (p.edges.includes(edge)) removePiece(s,p.id); }
+      me.pos=[a.to[0],a.to[1]];
+      say(s,nm(s,s.cur)+(t==='breach'?' sfonda un muro.':' salta un muro.'));
+      done(s); return null;
+    }
+    if (t==='tt'){
+      if (!isCell(a.to) || dirTo(s.tre,a.to)<0) return 'Il tesoro si sposta di 1 cella.';
+      spend(); s.tre=[a.to[0],a.to[1]]; say(s,nm(s,s.cur)+' sposta il tesoro.');
+      done(s); return null;
+    }
+    if (t==='pp'){
+      const w=s.players[a.who];
+      if (!w || !w.pos || !isCell(a.to) || dirTo(w.pos,a.to)<0 || occ(s,a.to[0],a.to[1])>=0) return 'Spostamento non valido.';
+      spend(); w.pos=[a.to[0],a.to[1]]; say(s,nm(s,s.cur)+' sposta '+(w.id===s.cur?'la propria pedina.':nm(s,w.id)+'.'));
+      done(s); return null;
+    }
+    return 'Carta non valida.';
+  }
+  return 'Azione non valida.';
+}
+
+// =====================================================================
+//  VISTE: cio' che ogni dispositivo riceve (carte degli altri nascoste)
+// =====================================================================
+function viewObj(s, seat, off){
+  return { n:s.n, teams:s.teams, target:s.target, R:s.R, gid:s.gid, v:s.v, ev:s.ev, round:s.round, starter:s.starter, phase:s.phase,
+    over:s.over, lastDie:s.lastDie, tre:s.tre, cur:s.cur, dbl:s.dbl, winner:s.winner, scores:s.scores, log:s.log,
+    order:s.order, keepQueue:s.keepQueue, keepIdx:s.keepIdx, placeOrder:s.placeOrder, placeIdx:s.placeIdx,
+    walls:[...s.walls], pieces:[...s.pieces.values()], deckN:s.deck.length, me:seat, off:off||[],
+    players:s.players.map(p=>({id:p.id, side:p.side, team:p.team, pos:p.pos, name:p.name, hn:p.hand.length, hand:p.id===seat?p.hand:[]})) };
+}
+function unview(o){
+  const g={...o}; g.walls=new Set(o.walls); g.pieces=new Map(o.pieces.map(p=>[p.id,p])); return g;
+}
+function serFull(s){ return JSON.stringify({...s, walls:[...s.walls], pieces:[...s.pieces]}); }
+function deserFull(j){ const o=JSON.parse(j); o.walls=new Set(o.walls); o.pieces=new Map(o.pieces); return o; }
+
+// =====================================================================
+//  ARRIVO DI UNA VISTA + ANIMAZIONE DEL DADO
+// =====================================================================
+function resetU(){ Object.assign(U,{mode:null,card:null,preview:null,sel:null,keepSel:null,hint:'',pending:false}); clearTimeout(U.pt); }
+function applyView(nv){
+  if (nv.R!==R) setRadius(nv.R);
+  G=nv; lastEv=nv.ev?nv.ev.n:0;
+  const key=nv.gid+':'+nv.phase+':'+actorSeat(nv)+':'+nv.round+':'+nv.dbl;
+  if (key!==U.key){ resetU(); U.key=key; }
+  U.pending=false; clearTimeout(U.pt);
+  render();
+}
+function onView(o){
+  if (anim){ pendingV=o; return; }
+  if (G && o.gid===G.gid && o.v<=G.v) return;                       // vista vecchia
+  const nv=unview(o);
+  if (G && G.gid===nv.gid && nv.ev && nv.ev.k==='die' && nv.ev.n>lastEv && nv.v===G.v+1 && !document.hidden){ playDie(nv); return; }
+  applyView(nv);
+}
+async function playDie(nv){
+  anim=true; const e=nv.ev, old=G;
+  const run=async()=>{
+    await showDie(e.f);
+    old.lastDie=e.f; old.arrow=DICE_DIR[e.f]; renderDyn(); await wait(500);
+    if (e.to) await slideTreasure(old,e.from,e.to,450);
+    old.arrow=null;
+  };
+  try{ await Promise.race([run(), wait(5000)]); } catch(err){}
+  $('dice').classList.remove('show'); old.animTre=null; anim=false;
+  applyView(nv);
+  if (pendingV){ const p=pendingV; pendingV=null; onView(p); }
+}
+function setPips(f){ $('dieFace').innerHTML=pipsHtml(f); }
+function showDie(f){
+  return new Promise(res=>{
+    const o=$('dice'), d=$('dieFace');
+    o.classList.add('show'); d.className='die roll'; setPips(1+Math.floor(Math.random()*6));
+    const iv=setInterval(()=>{ setPips(1+Math.floor(Math.random()*6)); try{ navigator.vibrate&&navigator.vibrate(10); }catch(e){} },85);
+    setTimeout(()=>{
+      clearInterval(iv); setPips(f); d.className='die land'; try{ navigator.vibrate&&navigator.vibrate([30,40,60]); }catch(e){}
+      setTimeout(()=>{ o.classList.remove('show'); res(); },750);
+    },1000);
+  });
+}
+function slideTreasure(g,from,to,ms){
+  return new Promise(res=>{
+    if (document.hidden){ res(); return; }
+    const a=px(from[0],from[1]), b=px(to[0],to[1]), t0=performance.now();
+    const step=t=>{
+      const u=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-u,3);
+      g.animTre=[a[0]+(b[0]-a[0])*e, a[1]+(b[1]-a[1])*e]; renderDyn();
+      if (u<1) requestAnimationFrame(step); else { g.animTre=null; res(); }
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+// =====================================================================
+//  INVIO DELLE AZIONI (client -> host, oppure direttamente sull'host)
+// =====================================================================
+function send(a){
+  if (U.pending || anim || !G) return;
+  const m=Net.mode;
+  if (m==='client'){
+    if (!(Net.conn && Net.conn.open)){ toast('Connessione persa, sto riprovando…'); return; }
+    U.pending=true; U.mode=null; U.preview=null; U.sel=null;
+    clearTimeout(U.pt); U.pt=setTimeout(()=>{ U.pending=false; render(); },5000);
+    Net.conn.send({t:'act', a}); render(); return;
+  }
+  const err=applyAction(H,0,a);
+  if (err){ toast(err); return; }
+  U.mode=null; U.preview=null; U.sel=null; U.pending=true;
+  clearTimeout(U.pt); U.pt=setTimeout(()=>{ U.pending=false; render(); },5000);
+  publish();
+}
+function offSeats(){
+  if (Net.mode!=='host' || !H) return [];
+  return H.players.map((p,i)=>i).filter(i=>i>0 && !(Net.seatConn[i] && Net.seatConn[i].open));
+}
+function publish(){
+  H.v++;
+  const off=offSeats();
+  for (const [seat,c] of Object.entries(Net.seatConn)) if (c && c.open) { try{ c.send({t:'view', s:viewObj(H,+seat,off)}); }catch(e){} }
+  saveHost();
+  onView(viewObj(H,0,off));
+}
+function saveHost(){
+  lsSet('esHost2',{ts:Date.now(), code:Net.code, name:Net.name, cfg:Net.cfg, seatOfToken:Net.seatOfToken,
+    lobby:Net.lobby.map(p=>({token:p.token,name:p.name})), H:H?serFull(H):null});
+}
+function hostNext(){
+  if (!H || H.phase!=='roundEnd') return;
+  startRound(H,(H.winner+1)%H.n); publish();
+}
+
+// =====================================================================
+//  INTERAZIONE (selezioni locali)
+// =====================================================================
+function hint(t){ U.hint=t; }
+function chooseMove(){ if (!mine()||U.pending||anim||U.mode) return; U.mode='move'; hint('Muovi: tocca una cella evidenziata (anche i salti).'); render(); }
+function chooseWall(){ if (!mine()||U.pending||anim||U.mode) return; U.mode='wall'; U.preview=null; hint('Muro: tocca vicino all\'angolo di una cella dove lo vuoi, poi conferma.'); render(); }
+function choosePick(){ if (!mine()||U.pending||anim||U.mode) return; if (!G.players[G.me].hand.length) return; U.mode='pick'; hint('Scegli la carta da giocare.'); render(); }
+function chooseDie(){ if (!mine()||U.pending||anim||U.mode) return; send({t:'die'}); }
+function cancelMode(){ if (!mine()) return; U.mode=null; U.preview=null; U.sel=null; U.card=null; hint(''); render(); }
+function pickCard(i){
+  if (!mine()||U.pending||anim||G.dbl>0) return;
+  const me=G.players[G.cur], t=me.hand[i];
+  if (!t) return;
+  if (U.mode && U.mode!=='pick'){                       // ritocco sulla carta gia' scelta: torno alla scelta
+    if (U.card===i){ U.mode='pick'; U.card=null; U.sel=null; hint('Scegli la carta da giocare.'); render(); }
+    return;
+  }
+  if (U.mode!=='pick') return;
+  if (t==='blank'){ send({t:'card',i}); return; }
+  if ((t==='breach'||t==='jump') && !crossDests(G,me).size){ hint('Nessun muro accanto alla tua pedina.'); render(); return; }
+  U.mode=t; U.card=i; U.sel=null;
+  hint({breach:'Sfondamento: tocca la cella oltre il muro che vuoi abbattere.', jump:'Salto: tocca la cella oltre il muro da saltare.',
+        dbl:'Doppio movimento: scegli la prima destinazione.', tt:'Muovi tesoro: tocca una cella adiacente al tesoro.',
+        pp:'Muovi giocatore: tocca la pedina da spostare (anche la tua).'}[t]);
+  render();
+}
+function confirmWall(){
+  if (!mine()||U.mode!=='wall'||!U.preview||!pieceValid(G,U.preview)) return;
+  send({t:'wall',q:U.preview.q,r:U.preview.r,k:U.preview.k});
+}
+function rotateWall(){
+  const c=U.preview; if (!c||!mine()) return;
+  for (let i=1;i<=6;i++){ const k=(c.k+i)%6, cand={q:c.q,r:c.r,k}; if (pieceValid(G,cand)||i===6){ U.preview=cand; break; } }
+  render();
+}
+function confirmKeep(){
+  if (!mine()||G.phase!=='keep'||U.pending) return;
+  send({t:'keep', keep:[...(U.keepSel||[])]});
+}
+
+// =====================================================================
+//  INPUT SULLA SCACCHIERA
+// =====================================================================
+function wallCandidate(e){
+  const ce=e.target.closest('[data-c]'); if(!ce) return null;
+  const [q,r]=ce.dataset.c.split(',').map(Number), svg=$('board'), pt=svg.createSVGPoint();
+  pt.x=e.clientX; pt.y=e.clientY;
+  const p=pt.matrixTransform(svg.getScreenCTM().inverse()), [cx,cy]=px(q,r);
+  let a=Math.atan2(-(p.y-cy),p.x-cx)*180/Math.PI; if(a<0) a+=360;
+  const j=Math.round(a/60)%6;               // angolo piu' vicino della cella
+  return {q,r,k:(j+5)%6};                   // il muro occupa i due lati che si incontrano in quell'angolo
+}
+$('board').addEventListener('click', e=>{
+  if (!G || anim || U.pending || G.phase==='roundEnd' || !mine()) return;
+  const ce=e.target.closest('[data-c]');
+  const cell = ce ? ce.dataset.c.split(',').map(Number) : null, key=cell?ck(cell[0],cell[1]):null;
+  if (G.phase==='place'){
+    const pl=G.players[actorSeat(G)];
+    if (!cell || !SIDES[pl.side].test(cell[0],cell[1]) || occ(G,cell[0],cell[1])>=0) return;
+    send({t:'place',to:cell}); return;
+  }
+  if (G.phase!=='turn') return;
+  const me=G.players[G.cur]; let md=G.dbl>0 ? 'move' : U.mode;
+  if (!md || md==='pick') return;
+  if (md==='move'){ if (!cell || !moveDests(G,me).has(key)) return; send({t:'move',to:cell}); return; }
+  if (md==='dbl'){ if (!cell || !moveDests(G,me).has(key)) return; send({t:'card',i:U.card,to:cell}); return; }
+  if (md==='wall'){
+    const c=wallCandidate(e); if(!c) return;
+    U.preview=c;
+    hint(pieceValid(G,c) ? 'Muro in anteprima: conferma, ruota o tocca un\'altra cella.' : 'Qui non si può (c\'è già un muro o è il bordo). Prova a ruotare o spostarti.');
+    render(); return;
+  }
+  if (md==='breach' || md==='jump'){ if (!cell || !crossDests(G,me).has(key)) return; send({t:'card',i:U.card,to:cell}); return; }
+  if (md==='tt'){
+    if (!cell || dirTo(G.tre,cell)<0) return;
+    send({t:'card',i:U.card,to:cell}); return;
+  }
+  if (md==='pp'){
+    if (!cell) return;
+    const who=occ(G,cell[0],cell[1]);
+    if (U.sel==null){ if (who<0) return; U.sel=who; hint('Dove sposti '+nm(G,who)+'? (anche oltre i muri)'); render(); return; }
+    if (who>=0){ U.sel=who; hint('Dove sposti '+nm(G,who)+'? (anche oltre i muri)'); render(); return; }
+    if (!freeNear(G,G.players[U.sel].pos).has(key)) return;
+    send({t:'card',i:U.card,who:U.sel,to:cell}); return;
+  }
+});
+
+// =====================================================================
+//  PLANCIA (rendering)
+// =====================================================================
+const poly = (q,r)=>[0,1,2,3,4,5].map(j=>cor(q,r,j).map(v=>v.toFixed(1)).join(',')).join(' ');
+const f1 = v=>v.toFixed(1);
+const SHADE = ['#273050','#2c3659','#313c63'];
+
+function buildStatic(){
+  let defs=`<defs><filter id="sh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".6"/></filter>`+
+    `<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>`+
+    `<radialGradient id="gem" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff6c2"/><stop offset=".6" stop-color="#ffd23f"/><stop offset="1" stop-color="#e09a00"/></radialGradient>`+
+    `<radialGradient id="aura"><stop offset="0" stop-color="#ffd23f" stop-opacity=".7"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>`;
+  SIDES.forEach((s,i)=>{ defs+=`<radialGradient id="pg${i}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${mix(s.color,.45)}"/><stop offset="1" stop-color="${s.color}"/></radialGradient>`; });
+  const tint=new Map();
+  for (const [q,r] of CELLS){
+    const ss=SIDES.map((s,i)=>s.test(q,r)?i:-1).filter(i=>i>=0);
+    if (ss.length===1) tint.set(ck(q,r), SIDES[ss[0]].color);
+    else if (ss.length===2){
+      const [cx,cy]=px(q,r), A=SIDES[ss[0]], B=SIDES[ss[1]];
+      let ux=Math.cos(B.ang*Math.PI/180)-Math.cos(A.ang*Math.PI/180), uy=-(Math.sin(B.ang*Math.PI/180)-Math.sin(A.ang*Math.PI/180));
+      const l=Math.hypot(ux,uy); ux/=l; uy/=l;
+      const id=`g${q}_${r}`.replace(/-/g,'m');
+      defs+=`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f1(cx-ux*S)}" y1="${f1(cy-uy*S)}" x2="${f1(cx+ux*S)}" y2="${f1(cy+uy*S)}"><stop offset=".5" stop-color="${A.color}"/><stop offset=".5" stop-color="${B.color}"/></linearGradient>`;
+      tint.set(ck(q,r), `url(#${id})`);
+    }
+  }
+  defs+=`</defs>`;
+  const plate=DIRS.map(d=>{ const [x,y]=px(R*d[0],R*d[1]), L=Math.hypot(x,y), s=(L+S*1.5)/L; return f1(x*s)+','+f1(y*s); }).join(' ');
+  let under=`<polygon points="${plate}" fill="#12172b" stroke="#46548a" stroke-width="3" stroke-linejoin="round"/>`;
+  let cells='';
+  for (const [q,r] of CELLS){
+    const t=tint.get(ck(q,r));
+    cells+=`<polygon data-c="${q},${r}" points="${poly(q,r)}" fill="${SHADE[(((q-r)%3)+3)%3]}" stroke="#171d36" stroke-width="1.3" stroke-linejoin="round"/>`;
+    if (t) cells+=`<polygon pointer-events="none" points="${poly(q,r)}" fill="${t}" fill-opacity=".42"/>`;
+  }
+  let bars='';
+  SIDES.forEach(s=>{
+    const a=px(...s.ends[0]), b=px(...s.ends[1]), dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy);
+    const nx=Math.cos(s.ang*Math.PI/180), ny=-Math.sin(s.ang*Math.PI/180), off=S*2.1, ext=S*0.5;
+    const x1=a[0]-dx/L*ext+nx*off, y1=a[1]-dy/L*ext+ny*off, x2=b[0]+dx/L*ext+nx*off, y2=b[1]+dy/L*ext+ny*off;
+    bars+=`<line pointer-events="none" x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${s.color}" stroke-width="12" stroke-linecap="round" opacity=".35" filter="url(#glow)"/>`+
+          `<line pointer-events="none" x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${s.color}" stroke-width="7" stroke-linecap="round"/>`;
+  });
+  const center=`<circle pointer-events="none" cx="0" cy="0" r="${S*0.85}" fill="none" stroke="#ffd23f" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+  return defs+under+cells+center+bars+'<g id="dyn"></g>';
+}
+let STATIC='', VB_W=0, VB_H=0;
+// Imposta il raggio del campo e ricostruisce la parte statica della plancia
+function setRadius(r){
+  R=r;
+  CELLS.length=0;
+  for (let q=-R;q<=R;q++) for (let rr=-R;rr<=R;rr++) if (Math.abs(q+rr)<=R) CELLS.push([q,rr]);
+  const E=[[[R,-R],[R,0]],[[0,-R],[R,-R]],[[0,-R],[-R,0]],[[-R,0],[-R,R]],[[-R,R],[0,R]],[[0,R],[R,0]]];
+  SIDES.forEach((s,i)=>{ s.ends=E[i]; });
+  STATIC=buildStatic();
+  VB_W=Math.max(0.866*(SQ3*R*S+3.6*S)+16, (1.5*R+2.1)*S+10)+6;
+  VB_H=S*(SQ3*R+3.6)+24;
+  $('board').setAttribute('viewBox',`${-VB_W} ${-VB_H} ${2*VB_W} ${2*VB_H}`);
+  $('board').innerHTML=STATIC;
+}
+setRadius(7);
+
+function diceLabels(){
+  let h='';
+  for (let n=1;n<=6;n++){
+    const k=DICE_DIR[n], [x,y]=px(R*DIRS[k][0],R*DIRS[k][1]), L=Math.hypot(x,y), s=(L+S*3.6)/L;
+    const lx=x*s, ly=y*s, on=G&&G.lastDie===n;
+    h+=`<g pointer-events="none"><circle cx="${f1(lx)}" cy="${f1(ly)}" r="${on?16:13}" fill="${on?'#ffc542':'#0a0e1a'}" stroke="${on?'#fff':'#ffc542'}" stroke-width="2"/>`+
+       `<text x="${f1(lx)}" y="${f1(ly+5.5)}" text-anchor="middle" font-size="16" font-weight="800" fill="${on?'#2b1d00':'#ffc542'}">${n}</text></g>`;
+  }
+  return h;
+}
+
+function cellStates(){
+  const m=new Map();
+  if (!G || anim || U.pending || !mine()) return m;
+  if (G.phase==='place'){
+    const pl=G.players[actorSeat(G)];
+    for (const [q,r] of CELLS) if (SIDES[pl.side].test(q,r) && occ(G,q,r)<0) m.set(ck(q,r),'place');
+    return m;
+  }
+  if (G.phase!=='turn') return m;
+  const me=G.players[G.cur], md=G.dbl>0 ? 'move' : U.mode;
+  if (!md || md==='pick') return m;
+  if (md==='move' || md==='dbl'){ for (const c of moveDests(G,me).values()) m.set(ck(c[0],c[1]),'dest'); }
+  else if (md==='breach' || md==='jump'){ for (const c of crossDests(G,me).values()) m.set(ck(c[0],c[1]),'dest'); }
+  else if (md==='tt'){ DIRS.forEach(d=>{ const q=G.tre[0]+d[0], r=G.tre[1]+d[1]; if(inB(q,r)) m.set(ck(q,r),'dest'); }); }
+  else if (md==='pp'){
+    if (U.sel==null) G.players.forEach(p=>{ if (p.pos) m.set(ck(p.pos[0],p.pos[1]),'target'); });
+    else {
+      const p=G.players[U.sel]; m.set(ck(p.pos[0],p.pos[1]),'target');
+      for (const c of freeNear(G,p.pos).values()) m.set(ck(c[0],c[1]),'dest');
+    }
+  }
+  return m;
+}
+const MARK = {place:'#ffe066', dest:'#7dffb2', target:'#ff9f5a'};
+const wallPts = (p)=>[0,1,2].map(i=>cor(p.q,p.r,p.k+i).map(v=>v.toFixed(1)).join(',')).join(' ');
+
+function renderDyn(){
+  const md=G&&U.mode, st=cellStates();
+  let h='';
+  st.forEach((kind,key)=>{
+    const [q,r]=key.split(',').map(Number), [x,y]=px(q,r);
+    if (kind==='dest') h+=`<circle pointer-events="none" cx="${f1(x)}" cy="${f1(y)}" r="${S*0.3}" fill="${MARK.dest}"><animate attributeName="r" values="${S*0.26};${S*0.38};${S*0.26}" dur="1.4s" repeatCount="indefinite"/></circle>`;
+    else h+=`<polygon pointer-events="none" points="${poly(q,r)}" fill="${MARK[kind]}" fill-opacity=".38" stroke="${MARK[kind]}" stroke-width="2.5"/>`;
+  });
+  if (G){
+    for (const p of G.pieces.values()){
+      const pts=wallPts(p);
+      h+=`<polyline pointer-events="none" points="${pts}" fill="none" stroke="#05070d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`;
+      h+=`<polyline pointer-events="none" points="${pts}" fill="none" stroke="#f2c48b" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      h+=`<polyline pointer-events="none" points="${pts}" fill="none" stroke="#fff3df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>`;
+    }
+    if (md==='wall' && U.preview && mine()){
+      const c=U.preview, ok=pieceValid(G,c), pts=wallPts(c);
+      h+=`<polyline pointer-events="none" points="${pts}" fill="none" stroke="${ok?'#7dffb2':'#ff5d73'}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".4" filter="url(#glow)"/>`;
+      h+=`<polyline pointer-events="none" points="${pts}" fill="none" stroke="${ok?'#7dffb2':'#ff5d73'}" stroke-width="6" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    if (G.tre){
+      const [x,y]=G.animTre||px(G.tre[0],G.tre[1]), g=S*0.64;
+      if (G.arrow!=null){
+        const a=(30+60*G.arrow)*Math.PI/180, ax=Math.cos(a), ay=-Math.sin(a), tx=x+ax*S*1.9, ty=y+ay*S*1.9;
+        h+=`<g pointer-events="none"><line x1="${f1(x+ax*S*.9)}" y1="${f1(y+ay*S*.9)}" x2="${f1(tx)}" y2="${f1(ty)}" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>`+
+           `<polygon points="${f1(tx+ax*8)},${f1(ty+ay*8)} ${f1(tx-ay*6)},${f1(ty+ax*6)} ${f1(tx+ay*6)},${f1(ty-ax*6)}" fill="#ffd23f"/></g>`;
+      }
+      h+=`<g pointer-events="none"><circle cx="${f1(x)}" cy="${f1(y)}" r="${S*1.5}" fill="url(#aura)"><animate attributeName="r" values="${S*1.2};${S*1.7};${S*1.2}" dur="2s" repeatCount="indefinite"/></circle></g>`;
+      h+=`<g pointer-events="none" filter="url(#sh)"><polygon points="${f1(x)},${f1(y-g)} ${f1(x+g*0.82)},${f1(y)} ${f1(x)},${f1(y+g)} ${f1(x-g*0.82)},${f1(y)}" fill="url(#gem)" stroke="#9a6200" stroke-width="1.8" stroke-linejoin="round"/>`+
+         `<polygon points="${f1(x)},${f1(y-g)} ${f1(x+g*0.82)},${f1(y)} ${f1(x)},${f1(y)}" fill="#fff9d6" opacity=".55"/></g>`;
+    }
+    G.players.forEach((p,i)=>{
+      if (!p.pos) return;
+      const [x,y]=px(p.pos[0],p.pos[1]), s=SIDES[p.side], cur=(G.phase==='turn'&&G.cur===i);
+      if (cur) h+=`<circle pointer-events="none" cx="${f1(x)}" cy="${f1(y)}" r="${S*0.7}" fill="none" stroke="#fff" stroke-width="2"><animate attributeName="r" values="${S*0.66};${S*0.95};${S*0.66}" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="1.4s" repeatCount="indefinite"/></circle>`;
+      h+=`<g pointer-events="none" filter="url(#sh)"><circle cx="${f1(x)}" cy="${f1(y)}" r="${S*0.58}" fill="url(#pg${p.side})" stroke="${cur?'#fff':'#0a0e1a'}" stroke-width="${cur?3:2}"/>`+
+         `<text x="${f1(x)}" y="${f1(y+5)}" text-anchor="middle" font-size="14" font-weight="800" fill="${s.ink}">${i+1}</text></g>`;
+    });
+  }
+  h+=diceLabels();
+  $('dyn').innerHTML=h;
+}
+const avatar = (side,label) => { const s=SIDES[side]; return `<span class="av" style="background:${s.color};color:${s.ink}">${label}</span>`; };
+function dot(i){ return `<span class="dot" style="background:${SIDES[G.players[i].side].color}"></span>`; }
+
+// ---- icone (disegnate in SVG, nessuna emoji) ----
+const SV = (inner,extra='') => `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ${extra}>${inner}</svg>`;
+const ICON = {
+  move:  SV('<circle cx="18" cy="36" r="10"/><path d="M36 36h22M48 24l12 12-12 12"/>'),
+  wall:  SV('<rect x="6" y="14" width="52" height="38" rx="4"/><path d="M6 27h52M6 40h52M24 14v13M42 27v13M24 40v12"/>'),
+  cards: SV('<rect x="8" y="14" width="28" height="38" rx="5" transform="rotate(-10 22 33)"/><rect x="26" y="12" width="28" height="38" rx="5" transform="rotate(9 40 31)" fill="currentColor" fill-opacity=".18"/>'),
+};
+const CARD_ART = {
+  breach: SV('<path d="M6 14h24l-5 10 8 6-7 8 5 12H6z"/><path d="M40 14h18v36H37l5-10-7-8 8-8z"/><path d="M6 27h18M6 39h19M44 27h14M40 39h18" stroke-width="2.4"/><circle cx="34" cy="53" r="1.5" fill="currentColor"/><circle cx="29" cy="57" r="1.5" fill="currentColor"/><circle cx="39" cy="58" r="1.5" fill="currentColor"/>'),
+  jump:   SV('<rect x="24" y="30" width="16" height="26" rx="2"/><path d="M24 43h16M32 30v13M32 43v13" stroke-width="2.4"/><path d="M8 46C12 10 52 10 56 44"/><path d="M49 38l8 7 3-11"/>'),
+  dbl:    SV('<path d="M8 22h34M32 11l12 11-12 11"/><path d="M8 46h34M32 35l12 11-12 11"/><path d="M52 18v0M52 42v0" stroke-width="6"/>'),
+  pp:     SV('<circle cx="32" cy="17" r="8" fill="currentColor" fill-opacity=".2"/><path d="M24 29h16l5 19H19z" fill="currentColor" fill-opacity=".2"/><path d="M15 54h34"/>'),
+  tt:     SV('<path d="M32 7l19 21-19 29-19-29z" fill="currentColor" fill-opacity=".2"/><path d="M13 28h38M24 28l8-21 8 21M24 28l8 29 8-29" stroke-width="2.6"/>'),
+  blank:  SV('<path d="M32 8l20 12v24L32 56 12 44V20z" stroke-dasharray="5 5"/>'),
+};
+
+function statusHtml(){
+  const a=actorSeat(G);
+  if (G.phase==='turn') return mine() ? `<span class="mine">Tocca a te</span>` : `Tocca a ${esc(pn(G,G.cur))}`;
+  if (G.phase==='place') return mine() ? `<span class="mine">Piazza la tua pedina</span>` : `${esc(pn(G,a))} piazza la pedina`;
+  if (G.phase==='keep') return mine() ? `<span class="mine">Scegli le carte</span>` : `${esc(pn(G,a))} sceglie le carte`;
+  return '';
+}
+function renderTop(){
+  if (!G){ $('scores').innerHTML=''; $('info').innerHTML=''; $('status').innerHTML=''; return; }
+  const teams=[...new Set(G.players.map(p=>p.team))];
+  $('scores').innerHTML=teams.map(t=>{
+    const mem=G.players.filter(p=>p.team===t);
+    const label=G.teams ? 'Squadra '+'AB'[t] : esc(pn(G,mem[0].id));
+    const on=G.phase==='turn' && G.players[G.cur].team===t, isMe=mem.some(p=>p.id===G.me), off=mem.every(p=>G.off.includes(p.id));
+    return `<div class="seat ${on?'turn':''} ${isMe?'me':''} ${off?'off':''}"><span class="avs">${mem.map(p=>avatar(p.side,p.id+1)).join('')}</span>
+      <div><div class="sn">${label}${isMe?'<i>tu</i>':''}</div><div class="ss"><b>${G.scores[t]}</b> / ${G.target}</div></div></div>`;
+  }).join('');
+  $('info').innerHTML=`<span>Round <b>${G.round}</b> · Stanza <b>${esc(Net.code)}</b></span><span>Sei ${dot(G.me)} <b>${nm(G,G.me)}</b></span>`;
+  $('status').innerHTML=statusHtml();
+}
+function renderLog(){
+  if (!G){ $('log').innerHTML=''; return; }
+  const lines = (U.hint && mine()) ? [...G.log.slice(-2), U.hint] : G.log;
+  $('log').innerHTML = lines.map(l=>`<div>${esc(l)}</div>`).join('');
+}
+function renderControls(){
+  let h='';
+  const off=U.pending||anim;
+  if (G && G.phase==='turn'){
+    if (!mine()){
+      h=`<div class="wait">⏳ Tocca a ${dot(G.cur)} <b>${esc(pn(G,G.cur))}</b>… aspetta il tuo turno</div>`;
+    } else if (G.dbl>0){
+      h=`<button class="btn" id="bStop" ${off?'disabled':''}>Fine movimento</button>`;
+    } else {
+      const md=U.mode, noCard=!G.players[G.me].hand.length;
+      if (!md){
+        h=`<button class="btn act" id="bMove" ${off?'disabled':''}>${ICON.move}Muovi</button>`+
+          `<button class="btn act" id="bWall" ${off?'disabled':''}>${ICON.wall}Erigi muro</button>`+
+          `<button class="btn act" id="bPick" ${off||noCard?'disabled':''}>${ICON.cards}Gioca carta</button>`+
+          `<button class="btn act" id="bDie" ${off?'disabled':''}><span class="mini">${pipsHtml(G.lastDie||5)}</span>Lancia dado</button>`;
+      } else if (md==='wall'){
+        h=`<button class="btn" id="bRot" ${U.preview?'':'disabled'} style="flex:0 0 auto;width:auto">↻ Ruota</button>`+
+          `<button class="btn gold" id="bOk" ${U.preview&&pieceValid(G,U.preview)&&!off?'':'disabled'}>✓ Conferma muro</button>`+
+          `<button class="btn ghost" id="bCancel" style="flex:0 0 auto;width:auto">✕</button>`;
+      } else {
+        h=`<button class="btn ghost" id="bCancel">✕ Annulla</button>`;
+      }
+    }
+  }
+  $('controls').innerHTML=h;
+  $('controls').style.display = h ? 'flex' : 'none';
+  if ($('bDie')) $('bDie').onclick=chooseDie;
+  if ($('bMove')) $('bMove').onclick=chooseMove;
+  if ($('bWall')) $('bWall').onclick=chooseWall;
+  if ($('bPick')) $('bPick').onclick=choosePick;
+  if ($('bRot')) $('bRot').onclick=rotateWall;
+  if ($('bOk')) $('bOk').onclick=confirmWall;
+  if ($('bCancel')) $('bCancel').onclick=cancelMode;
+  if ($('bStop')) $('bStop').onclick=()=>{ if (mine()) send({t:'dblstop'}); };
+}
+function cardHtml(t,i,cls,dis,extra=''){
+  const c=CARDS[t];
+  return `<button class="card ${t==='blank'?'blank':''} ${cls}" style="--c:${c.c}" data-i="${i}" ${dis?'disabled':''}><span class="art">${CARD_ART[t]}</span><b>${c.n}</b><small>${c.d}</small>${extra}</button>`;
+}
+function renderHand(){
+  if (!G || G.phase==='roundEnd'){ $('hand').innerHTML=''; return; }
+  const p=G.players[G.me];
+  if (!p){ $('hand').innerHTML=''; return; }
+  const my=mine()&&G.phase==='turn', wrap=[];
+  for (let i=0;i<MAX_HAND;i++){
+    const t=p.hand[i];
+    if (!t){ wrap.push(`<div class="slot"></div>`); continue; }
+    const on=my && U.card===i && U.mode && U.mode!=='pick';
+    const pickable = my && U.mode==='pick';
+    const dis = anim || U.pending || !my || G.dbl>0 || !(pickable || on);
+    wrap.push(cardHtml(t,i,(on?'on ':'')+(pickable?'pick ':'')+(my&&!pickable&&!on?'dim':''),dis));
+  }
+  $('hand').innerHTML=`<div class="label">Le tue carte <b>${p.hand.length}</b>/${MAX_HAND}</div><div class="cards">${wrap.join('')}</div>`;
+  $('hand').querySelectorAll('.card').forEach(b=>b.onclick=()=>pickCard(+b.dataset.i));
+}
+function renderNet(){
+  const el=$('netbar');
+  if (!Net.mode || !G){ el.style.display='none'; return; }
+  if (Net.mode==='host'){
+    const off=G.off.length;
+    if (!off){ el.style.display='none'; return; }
+    el.style.display='flex'; el.innerHTML=`<span>🔌 ${off} giocatore/i offline: possono rientrare con il codice ${esc(Net.code)}</span>`;
+  } else if (Net.link!=='ok'){
+    el.style.display='flex'; el.innerHTML=`<span>Connessione persa: riprovo…</span><button class="btn small" id="nRe">Riprova ora</button>`;
+    $('nRe').onclick=()=>clientRetryNow();
+  } else el.style.display='none';
+}
+
+// =====================================================================
+//  SCHERMATE (home, sala d'attesa) E OVERLAY DI GIOCO
+// =====================================================================
+function roomLink(){ return location.href.split('?')[0].split('#')[0]+'#'+Net.code; }
+function hashCode(){ return (location.hash||'').replace('#','').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4); }
+function cfgSummary(c){ return `${c.cells} celle per lato · ${c.target} ${c.target===1?'punto':'punti'}${c.teams?' · a squadre':''}`; }
+function logoSvg(){
+  const r=21, d=Math.sqrt(3)*r+3, pts=(cx,cy,rr)=>[0,1,2,3,4,5].map(j=>`${(cx+rr*Math.cos(Math.PI/3*j)).toFixed(1)},${(cy+rr*Math.sin(Math.PI/3*j)).toFixed(1)}`).join(' ');
+  let h='';
+  for (let k=0;k<6;k++){
+    const a=Math.PI/6+Math.PI/3*k, cx=70+d*Math.cos(a), cy=70+d*Math.sin(a);
+    h+=`<polygon points="${pts(cx,cy,r)}" fill="${SIDES[k].color}" stroke="#0b0d28" stroke-width="3" stroke-linejoin="round"/>`;
+  }
+  h+=`<polygon points="${pts(70,70,r)}" fill="#151a47" stroke="#e8bd4a" stroke-width="3" stroke-linejoin="round"/>`+
+     `<polygon points="70,52 84,70 70,90 56,70" fill="#e8bd4a"/><polygon points="70,52 84,70 70,70" fill="#fff6c2" opacity=".7"/>`;
+  return `<svg viewBox="0 0 140 140" aria-hidden="true">${h}</svg>`;
+}
+function playerRows(names, you, max){
+  let h=names.map((n,i)=>`<li><span class="av" style="background:#3b4690">${i+1}</span><span class="nm">${esc(n)}</span>${i===0?'<span class="pill">host</span>':''}${i===you?'<span class="pill">tu</span>':''}</li>`).join('');
+  for (let i=names.length;i<Math.min(max,Math.max(names.length+1,2));i++) h+=`<li class="empty"><span class="av" style="background:transparent;box-shadow:0 0 0 2px #2f3a7c;color:#6e7ab0">${i+1}</span><span class="nm">In attesa di un giocatore…</span></li>`;
+  return `<ul class="plist">${h}</ul>`;
+}
+function shareRoom(){
+  const url=roomLink();
+  if (navigator.share) navigator.share({title:'Esagono',text:'Entra nella mia stanza di Esagono: '+Net.code,url}).catch(()=>{});
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(()=>toast('Link copiato'),()=>prompt('Copia il link:',url));
+  else prompt('Copia il link:',url);
+}
+function renderScreens(o){
+  const sc=UI.screen, keep={name:$('mName')?$('mName').value:null, code:$('mCode')?$('mCode').value:null}, savedName=keep.name!=null?keep.name:(lsGet('esName')||'');
+  if (sc==='home'){
+    const sh=lsGet('esHost2'), scl=lsGet('esClient2'), hc=hashCode();
+    const okH=sh&&sh.H&&Date.now()-sh.ts<12*3600e3, okC=scl&&Date.now()-scl.ts<12*3600e3;
+    const busy=Net.busy;
+    o.innerHTML=`<div class="home">
+      <div class="brand">${logoSvg()}<h1>Esagono</h1><p>Il tesoro è al centro. Tutto il resto è in mezzo.</p></div>
+      <div class="panel">
+        ${Net.error?`<div class="banner">${esc(Net.error)}</div>`:''}
+        ${busy&&Net.status?`<div class="note" style="margin-bottom:10px">${esc(Net.status)}</div>`:''}
+        <label class="lbl" for="mName">Il tuo nome</label>
+        <input id="mName" class="field" maxlength="16" autocomplete="nickname" placeholder="Come ti chiamano" value="${esc(savedName)}">
+        <div style="height:14px"></div>
+        ${hc?`<button class="btn gold" id="mJoin" ${busy?'disabled':''}>${busy?'Mi collego…':'Entra nella stanza '+esc(hc)}</button>
+              <div class="or">oppure</div>
+              <button class="btn ghost" id="mHost" ${busy?'disabled':''}>Crea una nuova stanza</button>`
+            :`<button class="btn gold" id="mHost" ${busy?'disabled':''}>${busy&&Net.mode==='host'?'Creo la stanza…':'Crea una stanza'}</button>
+              <div class="or">oppure entra con un codice</div>
+              <div class="row"><input id="mCode" class="field code-input" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off" value="${esc(keep.code||'')}">
+              <button class="btn" id="mJoin" style="flex:0 0 auto;width:auto" ${busy?'disabled':''}>${busy&&Net.mode==='client'?'…':'Entra'}</button></div>`}
+        ${okH?`<div style="height:12px"></div><button class="btn ghost" id="mResH" ${busy?'disabled':''}>Riprendi la tua stanza ${esc(sh.code)}</button>`:''}
+        ${okC?`<div style="height:10px"></div><button class="btn ghost" id="mResC" ${busy?'disabled':''}>Rientra nella stanza ${esc(scl.code)}</button>`:''}
+      </div>
+      <button class="x" id="mRules" style="align-self:center">Come si gioca</button></div>`;
+    const getName=()=>{ const n=$('mName').value.trim(); if(!n){ toast('Scrivi il tuo nome'); return null; } lsSet('esName',n); return n; };
+    if ($('mHost')) $('mHost').onclick=()=>{ const n=getName(); if(n){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} createRoom(n); } };
+    if ($('mJoin')) $('mJoin').onclick=()=>{
+      const n=getName(); if(!n) return;
+      const code=($('mCode')?$('mCode').value:hc).trim().toUpperCase();
+      if (code.length!==4) return toast('Il codice ha 4 lettere');
+      joinRoom(code,n);
+    };
+    if ($('mResH')) $('mResH').onclick=()=>createRoom(($('mName').value.trim()||sh.name||'Giocatore'), sh);
+    if ($('mResC')) $('mResC').onclick=()=>joinRoom(scl.code, ($('mName').value.trim()||scl.name||'Giocatore'), scl.token);
+    $('mRules').onclick=()=>$('rules').classList.add('show');
+  } else if (sc==='host'){
+    const names=Net.lobby.map((p,i)=>p.name||('Giocatore '+(i+1))), n=names.length, c=Net.cfg;
+    if (!(n===4||n===6)) c.teams=false;
+    const ready=!!Net.code && !Net.busy;
+    o.innerHTML=`<div class="lobby">
+      <div class="top"><h2>Sala d'attesa</h2><button class="iconbtn" id="hLeave">Chiudi</button></div>
+      ${Net.error?`<div class="banner">${esc(Net.error)}</div>`:''}
+      <div class="panel codebox"><div class="muted">${ready?'Codice della stanza':esc(Net.status||'Creo la stanza…')}</div>
+        <div class="code">${ready?esc(Net.code):'····'}</div>
+        <button class="btn gold" id="hShare" ${ready?'':'disabled'}>Invita gli amici</button></div>
+      <div class="panel"><div class="top" style="margin-bottom:4px"><strong>Giocatori</strong><span class="muted">${n}/6</span></div>${playerRows(names,0,6)}</div>
+      <div class="panel">
+        <div class="stepper"><span>Celle per lato</span><span class="ctl"><button id="cCm" ${c.cells<=4?'disabled':''}>−</button><b>${c.cells}</b><button id="cCp" ${c.cells>=12?'disabled':''}>+</button></span></div>
+        <div class="stepper"><span>Punti per vincere</span><span class="ctl"><button id="cTm" ${c.target<=1?'disabled':''}>−</button><b>${c.target}</b><button id="cTp" ${c.target>=5?'disabled':''}>+</button></span></div>
+        <div class="stepper"><span>A squadre <small class="muted">(con 4 o 6)</small></span><button class="switch ${c.teams?'on':''}" id="cTeams" ${(n===4||n===6)?'':'disabled'}>${c.teams?'Sì':'No'}</button></div>
+      </div>
+      <button class="btn gold" id="hStart" ${ready&&n>=2?'':'disabled'}>Inizia partita</button>
+      ${n<2?'<p class="note">Servono almeno 2 giocatori.</p>':''}
+    </div>`;
+    if ($('hShare')) $('hShare').onclick=shareRoom;
+    $('cCm').onclick=()=>{ Net.cfg.cells=Math.max(4,c.cells-1); sendLobby(); }; $('cCp').onclick=()=>{ Net.cfg.cells=Math.min(12,c.cells+1); sendLobby(); };
+    $('cTm').onclick=()=>{ Net.cfg.target=Math.max(1,c.target-1); sendLobby(); }; $('cTp').onclick=()=>{ Net.cfg.target=Math.min(5,c.target+1); sendLobby(); };
+    $('cTeams').onclick=()=>{ Net.cfg.teams=!c.teams; sendLobby(); };
+    $('hStart').onclick=hostStart; $('hLeave').onclick=leaveRoom;
+  } else if (sc==='clobby'){
+    o.innerHTML=`<div class="lobby">
+      <div class="top"><h2>Sala d'attesa</h2><button class="iconbtn" id="cLeave">Esci</button></div>
+      ${Net.error?`<div class="banner">${esc(Net.error)}</div>`:''}
+      ${Net.link!=='ok'?`<div class="banner">Connessione persa: riprovo…</div>`:''}
+      <div class="panel codebox"><div class="muted">Stanza</div><div class="code" style="margin-bottom:0">${esc(Net.code)}</div></div>
+      <div class="panel"><div class="top" style="margin-bottom:4px"><strong>Giocatori</strong><span class="muted">${Net.names.length}/6</span></div>${playerRows(Net.names,Net.you,6)}</div>
+      <div class="panel"><div class="muted" style="font-size:13px;margin-bottom:2px">Impostazioni</div><b>${cfgSummary(Net.cfg)}</b></div>
+      <p class="note">In attesa che l'host avvii la partita…</p></div>`;
+    $('cLeave').onclick=leaveRoom;
+  }
+}
+function renderOverlay(){
+  const o=$('overlay');
+  if (!G){ o.className=''; o.innerHTML=''; return; }
+  if (G.phase==='keep' && mine() && !anim){
+    o.className='show';
+    const pi=actorSeat(G), p=G.players[pi];
+    if (!U.keepSel) U.keepSel=new Set(p.hand.map((_,i)=>i));
+    o.innerHTML=`<div class="modal"><h2>Quali carte tieni?</h2><p>Tocca le carte da scartare: le altre restano in mano per questo round.</p>
+      <div class="krow">${p.hand.map((t,i)=>{ const keep=U.keepSel.has(i); return cardHtml(t,i,keep?'':'drop',false,`<span class="tag">${keep?'✓ TIENI':'✕ SCARTA'}</span>`); }).join('')}</div>
+      <button class="btn gold" id="bKeep" ${U.pending?'disabled':''}>Conferma</button></div>`;
+    o.querySelectorAll('.card').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; U.keepSel.has(i)?U.keepSel.delete(i):U.keepSel.add(i); render(); });
+    $('bKeep').onclick=confirmKeep;
+  } else if (G.phase==='roundEnd' && !anim){
+    o.className='show';
+    const w=G.winner, t=G.players[w].team;
+    const who=G.teams?`Squadra ${'AB'[t]}`:esc(pn(G,w));
+    const board=[...new Set(G.players.map(p=>p.team))].sort((a,b)=>G.scores[b]-G.scores[a]).map(tm=>{
+      const mem=G.players.filter(p=>p.team===tm);
+      return `<li>${mem.map(p=>avatar(p.side,p.id+1)).join('')}<span>${G.teams?'Squadra '+'AB'[tm]:esc(pn(G,mem[0].id))}</span><b>${G.scores[tm]}</b></li>`; }).join('');
+    const mayAdvance = Net.mode!=='client';
+    if (G.over){
+      o.innerHTML=`<div class="modal"><h2>Partita finita</h2><div class="big">Vince ${who}!</div><ul class="results">${board}</ul>
+        ${mayAdvance?`<button class="btn gold" id="bNew">Torna alla sala d'attesa</button>`:`<p>L'host riporta tutti alla sala d'attesa…</p>`}</div>`;
+      if ($('bNew')) $('bNew').onclick=toLobby;
+    } else {
+      o.innerHTML=`<div class="modal"><h2>Round ${G.round}</h2><div class="big">Punto per ${who}!</div><ul class="results">${board}</ul>
+        ${mayAdvance?`<button class="btn gold" id="bNext">Round successivo</button>`:`<p>Aspetta che l'host avvii il prossimo round…</p>`}</div>`;
+      if ($('bNext')) $('bNext').onclick=hostNext;
+    }
+  } else if (anim && G.phase!=='keep'){ /* durante l'animazione non toccare l'overlay */ }
+  else { o.className=''; o.innerHTML=''; }
+}
+function render(){
+  const inGame=!!G;
+  $('app').style.display = inGame ? 'flex' : 'none';
+  $('screen').style.display = inGame ? 'none' : 'block';
+  if (!inGame){ renderScreens($('screen')); renderOverlay(); return; }
+  renderTop(); renderDyn(); renderLog(); renderControls(); renderHand(); renderOverlay(); renderNet();
+}
+
+// =====================================================================
+//  RETE: collegamento diretto tra dispositivi (WebRTC via PeerJS)
+//  Come in Bisca: l'host e' l'unico che fa girare le regole. Gli altri
+//  mandano le loro azioni e ricevono la vista aggiornata. Il broker
+//  pubblico di PeerJS serve solo a far incontrare i dispositivi.
+// =====================================================================
+const PREFIX = 'esagono-app-v2-';
+function loadPeer(){
+  return new Promise((res,rej)=>{
+    if (window.Peer) return res();
+    const urls=['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
+    let i=0;
+    const next=()=>{
+      if (i>=urls.length) return rej(new Error('lib'));
+      const s=document.createElement('script'); s.src=urls[i++];
+      s.onload=()=>res(); s.onerror=()=>{ s.remove(); next(); };
+      document.head.appendChild(s);
+    };
+    next();
+  });
+}
+function peerOpts(){
+  const q=new URLSearchParams(location.search), b=q.get('broker');     // ?broker=host:porta per un broker proprio (o di prova)
+  if (b){ const [h,p]=b.split(':'); return {host:h, port:+p||9000, path:'/', secure:q.get('secure')==='1', debug:0, config:{iceServers:[]}}; }
+  return {debug:0};
+}
+function myToken(){            // uno per scheda del browser (sopravvive al ricaricamento, cosi' si puo' provare con due schede)
+  let t=null; try{ t=sessionStorage.getItem('esTok'); }catch(e){}
+  if (!t){ t=Math.random().toString(36).slice(2)+Date.now().toString(36); try{ sessionStorage.setItem('esTok',t); }catch(e){} }
+  return t;
+}
+const genCode = ()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
+function teardown(){
+  Net.left=true; clearTimeout(Net.retry); clearTimeout(Net.openT);
+  try{ Net.peer&&Net.peer.destroy(); }catch(e){}
+  Net.peer=null; Net.conn=null; Net.seatConn={}; Net.mode=null; Net.mySeat=null; Net.link='ok'; Net.busy=false;
+  anim=false; pendingV=null;
+}
+function leaveRoom(){
+  teardown(); lsDel('esHost2'); lsDel('esClient2');
+  H=null; G=null; resetU(); U.key=''; Net.lobby=[]; Net.names=[]; Net.seatOfToken={}; Net.error=''; Net.status=''; Net.code='';
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  UI.screen='home'; render();
+}
+// ---- Host ----
+async function createRoom(name, resume){
+  Net.left=false; Net.error=''; Net.status='Creo la stanza…'; Net.name=name; Net.mode='host'; Net.busy=true; UI.screen='host'; G=null; H=null;
+  Net.code=''; Net.lobby=[{token:myToken(), name, conn:null}]; render();
+  try{ await loadPeer(); }catch(e){ Net.error='Non riesco a caricare la rete: controlla la connessione e riprova.'; Net.mode=null; Net.busy=false; UI.screen='home'; render(); return; }
+  let code=resume?resume.code:genCode(), tries=0;
+  const open=()=>{
+    if (Net.left) return;
+    const peer=new Peer(PREFIX+code.toLowerCase(), peerOpts()); Net.peer=peer;
+    peer.on('open',()=>{
+      Net.busy=false; Net.code=code; Net.status=''; Net.seatConn={};
+      if (resume){
+        Net.cfg=resume.cfg||Net.cfg; Net.seatOfToken=resume.seatOfToken||{};
+        Net.lobby=(resume.lobby||[]).map(p=>({token:p.token,name:p.name,conn:null}));
+        if (resume.H){ H=deserFull(resume.H); if (H.R!==R) setRadius(H.R); }
+      } else { Net.lobby=[{token:myToken(), name, conn:null}]; Net.seatOfToken={}; }
+      lsDel('esClient2');
+      try{ history.replaceState(null,'','#'+code); }catch(e){}
+      if (H) publish(); else sendLobby();
+    });
+    peer.on('connection',hostConn);
+    peer.on('disconnected',()=>{ if (!peer.destroyed && !Net.left) try{ peer.reconnect(); }catch(e){} });
+    peer.on('error',err=>{
+      if (err.type==='unavailable-id'){
+        try{ peer.destroy(); }catch(e){}
+        if (resume){
+          if (tries++<8){ Net.error='Sto riprendendo la stanza…'; render(); setTimeout(()=>{ Net.error=''; open(); },3000); }
+          else { Net.busy=false; Net.error='Non riesco a riprendere la stanza. Creane una nuova.'; Net.mode=null; UI.screen='home'; render(); }
+        } else { code=genCode(); open(); }
+      } else if (['network','server-error','socket-error','browser-incompatible'].includes(err.type)){
+        Net.error='Connessione assente. Controlla internet e riprova.'; if (!Net.code){ Net.busy=false; } render();
+      }
+    });
+  };
+  open();
+}
+function hostConn(conn){
+  conn.on('data',m=>hostMsg(conn,m));
+  conn.on('close',()=>hostLeft(conn));
+  conn.on('error',()=>hostLeft(conn));
+}
+function hostMsg(conn,m){
+  if (!m || typeof m!=='object') return;
+  if (m.t==='hello'){
+    const token=String(m.token||''), name=String(m.name||'').trim().slice(0,16)||'Giocatore';
+    if (H){                                           // partita in corso: solo chi aveva un posto
+      const seat=Net.seatOfToken[token];
+      if (seat==null){ conn.send({t:'full'}); return; }
+      const old=Net.seatConn[seat]; if (old && old!==conn){ old._seat=null; try{ old.close(); }catch(e){} }
+      Net.seatConn[seat]=conn; conn._seat=seat;
+      conn.send({t:'seat',seat}); publish();
+    } else {
+      let p=Net.lobby.find(x=>x.token===token);
+      if (p){ if (p.conn && p.conn!==conn){ p.conn._gone=true; try{ p.conn.close(); }catch(e){} } p.conn=conn; p.name=name; }
+      else if (Net.lobby.length<6) Net.lobby.push({token, name, conn});
+      else { conn.send({t:'full'}); return; }
+      conn._lobby=true; sendLobby();
+    }
+  } else if (m.t==='act'){
+    if (!H) return;
+    const seat=conn._seat; if (seat==null || Net.seatConn[seat]!==conn) return;
+    const err=applyAction(H,seat,m.a);
+    if (err){ try{ conn.send({t:'error',msg:err}); }catch(e){} return; }
+    publish();
+  }
+}
+function hostLeft(conn){
+  if (conn._gone) return;
+  if (!H){
+    const i=Net.lobby.findIndex(p=>p.conn===conn);
+    if (i>0){ Net.lobby.splice(i,1); sendLobby(); }
+  } else if (conn._seat!=null && Net.seatConn[conn._seat]===conn){ delete Net.seatConn[conn._seat]; publish(); }
+}
+function sendLobby(){
+  const names=Net.lobby.map((p,i)=>p.name||('Giocatore '+(i+1)));
+  Net.names=names; Net.you=0;
+  Net.lobby.forEach((p,i)=>{ if (p.conn && p.conn.open) { try{ p.conn.send({t:'lobby', list:names, cfg:Net.cfg, you:i}); }catch(e){} } });
+  saveHost(); render();
+}
+function hostStart(){
+  const n=Net.lobby.length; if (n<2||!Net.code) return;
+  Net.seatOfToken={}; Net.seatConn={};
+  Net.lobby.forEach((p,i)=>{ Net.seatOfToken[p.token]=i; if (p.conn && p.conn.open){ Net.seatConn[i]=p.conn; p.conn._seat=i; try{ p.conn.send({t:'seat',seat:i}); }catch(e){} } });
+  H=newGame({n, cells:Net.cfg.cells, target:Net.cfg.target, teams:Net.cfg.teams, names:Net.lobby.map((p,i)=>p.name||('Giocatore '+(i+1)))});
+  publish();
+}
+function toLobby(){
+  H=null; G=null; resetU(); U.key=''; Net.seatOfToken={}; UI.screen='host';
+  const conns=Object.values(Net.seatConn); Net.seatConn={};
+  Net.lobby=Net.lobby.filter((p,i)=>i===0 || (p.conn&&p.conn.open));
+  conns.forEach(c=>{ try{ c._seat=null; c.send({t:'toLobby'}); }catch(e){} });
+  sendLobby();
+}
+
+// ---- Giocatore ----
+function joinRoom(code, name, token){
+  teardown(); Net.left=false; const tok=token||myToken();
+  Net.mode='client'; Net.code=code; Net.name=name; Net.error=''; Net.status='Connessione in corso…'; Net.busy=true; Net.link='connecting';
+  let everConnected=false;
+  Net.attempt=(Net.attempt||0);
+  if (!G) UI.screen='home';
+  render();
+  let tries=0;
+  const fail=msg=>{ Net.busy=false; Net.status=''; if (!everConnected){ teardown(); Net.error=msg; Net.mode=null; G=null; UI.screen='home'; } render(); };
+  const lost=()=>{
+    if (Net.left) return;
+    Net.link='lost'; render();
+    clearTimeout(Net.retry); Net.retry=setTimeout(clientRetryNow,3000);
+  };
+  // prima del primo collegamento si riprova piu' volte (il broker a volte e' lento) e si mostra l'errore vero
+  const retryFirst=(msg,delay)=>{
+    if (everConnected || Net.left) return lost();
+    if (++tries<=3){ Net.status='Riprovo… ('+tries+'/3)'; render(); clearTimeout(Net.retry); Net.retry=setTimeout(()=>Net.makePeer&&Net.makePeer(),delay); }
+    else fail(msg);
+  };
+  const connect=()=>{
+    const my=Net.attempt, conn=Net.peer.connect(PREFIX+code.toLowerCase(),{reliable:true});
+    Net.status='Cerco la stanza…'; render();
+    clearTimeout(Net.openT);
+    Net.openT=setTimeout(()=>{ if (my!==Net.attempt || conn.open) return; try{ conn.close(); }catch(e){}
+      retryFirst('L\'host non risponde. Controlla il codice e che l\'host abbia la pagina aperta.',500); },15000);
+    conn.on('open',()=>{
+      if (my!==Net.attempt) return;
+      clearTimeout(Net.openT); everConnected=true; Net.conn=conn; Net.link='ok'; Net.busy=false; Net.status='';
+      conn.send({t:'hello', token:tok, name});
+      lsSet('esClient2',{ts:Date.now(), code, name, token:tok}); lsDel('esHost2');
+      try{ history.replaceState(null,'','#'+code); }catch(e){}
+      if (!G) UI.screen='clobby';
+      render();
+    });
+    conn.on('data',m=>{ if (my===Net.attempt) clientMsg(m); });
+    const closed=()=>{ if (my!==Net.attempt) return; clearTimeout(Net.openT);
+      if (everConnected){ Net.conn=null; lost(); } else retryFirst('Collegamento diretto con l\'host non riuscito: la rete potrebbe bloccarlo (prova con il wifi o i dati mobili).',1500); };
+    conn.on('close',closed); conn.on('error',closed);
+  };
+  Net.makePeer=()=>{
+    if (Net.left) return;
+    Net.attempt++;
+    clearTimeout(Net.openT);
+    try{ Net.peer&&Net.peer.destroy(); }catch(e){}
+    const peer=new Peer(undefined, peerOpts()); Net.peer=peer;
+    Net.status = everConnected ? '' : (tries? 'Riprovo… ('+tries+'/3)' : 'Contatto il server…'); render();
+    peer.on('open',connect);
+    peer.on('disconnected',()=>{ if (!peer.destroyed && !Net.left) try{ peer.reconnect(); }catch(e){} });
+    peer.on('error',err=>{
+      if (Net.left || Net.peer!==peer) return;
+      if (err.type==='peer-unavailable') retryFirst('Nessuna stanza aperta con il codice '+code+'. Controlla il codice e che l\'host abbia la pagina aperta.',2500);
+      else if (everConnected) lost();
+      else retryFirst('Problema di rete ('+err.type+'). Controlla la connessione e riprova.',1500);
+    });
+    // se il server di incontro non risponde affatto
+    Net.openT=setTimeout(()=>{ if (Net.peer===peer && !peer.open && !everConnected) retryFirst('Il server di incontro non risponde. Riprova tra poco.',500); },12000);
+  };
+  loadPeer().then(Net.makePeer).catch(()=>fail('Non riesco a caricare la rete: controlla la connessione e riprova.'));
+}
+function clientRetryNow(){
+  if (Net.mode!=='client' || Net.left) return;
+  clearTimeout(Net.retry); Net.link='lost'; render();
+  if (Net.makePeer) Net.makePeer();
+}
+function clientMsg(m){
+  if (!m || typeof m!=='object') return;
+  if (m.t==='lobby'){ Net.names=m.list; Net.cfg=m.cfg; Net.you=m.you; Net.mySeat=m.you; if (!G){ UI.screen='clobby'; render(); } }
+  else if (m.t==='seat'){ Net.mySeat=m.seat; }
+  else if (m.t==='view'){ onView(m.s); }
+  else if (m.t==='toLobby'){ G=null; resetU(); U.key=''; anim=false; pendingV=null; UI.screen='clobby'; render(); }
+  else if (m.t==='error'){ U.pending=false; toast(m.msg); render(); }
+  else if (m.t==='full'){ teardown(); lsDel('esClient2'); Net.error='La stanza è piena o la partita è già iniziata.'; Net.mode=null; G=null; UI.screen='home'; render(); }
+}
+// quando la pagina torna in primo piano (telefono sbloccato) controlla subito la connessione
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden || Net.left) return;
+  if (Net.mode==='client' && Net.link!=='ok') clientRetryNow();
+  if (Net.mode==='host' && Net.peer && Net.peer.disconnected && !Net.peer.destroyed) try{ Net.peer.reconnect(); }catch(e){}
+});
+window.addEventListener('beforeunload', e=>{ if (Net.mode==='host' && H && H.phase!=='lobby'){ e.preventDefault(); e.returnValue=''; } });
+
+// =====================================================================
+//  GRANDEZZA DELLA PLANCIA (zoom visivo)
+// =====================================================================
+function applyZoom(z, recenter){
+  z=Math.max(60,Math.min(220,Math.round(z)));
+  $('zoom').value=z; $('zv').textContent=z+'%'; $('board').style.width=z+'%';
+  try{ localStorage.setItem('esagonoZoom',z); }catch(e){}
+  if (recenter){ const w=$('boardWrap'); w.scrollLeft=(w.scrollWidth-w.clientWidth)/2; }
+}
+(function(){
+  let z=null; try{ z=parseInt(localStorage.getItem('esagonoZoom')); }catch(e){}
+  if (!z){   // su schermi larghi evita che la plancia superi l'altezza della finestra
+    const w=$('boardWrap').clientWidth||360, hNeeded=w*(VB_H/VB_W), avail=window.innerHeight*0.85;
+    z=Math.max(60, Math.min(100, avail/hNeeded*100));
+  }
+  applyZoom(z,true);
+  $('zoom').addEventListener('input', e=>applyZoom(+e.target.value,true));
+})();
+
+// link d'invito: #CODICE apre direttamente "Entra in una stanza" (anche il vecchio ?room=CODICE)
+(function(){
+  const q=new URLSearchParams(location.search).get('room');
+  if (q && !hashCode()) { try{ history.replaceState(null,'',location.pathname+'#'+q.toUpperCase().slice(0,4)); }catch(e){} }
+})();
+if (typeof Peer==='undefined') loadPeer().catch(()=>{ Net.error='Non riesco a caricare la rete: controlla la connessione e ricarica la pagina.'; render(); });
+render();
+</script>
+</body>
+</html>
